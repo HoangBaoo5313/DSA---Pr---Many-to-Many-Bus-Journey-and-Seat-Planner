@@ -1,4 +1,4 @@
-package model;
+package src.com.busplanner.model;
 import java.util.List;
 
 public class Trip {
