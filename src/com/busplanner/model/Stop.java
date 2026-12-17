@@ -1,4 +1,4 @@
-package model;
+package src.com.busplanner.model;
 
 public class Stop {
     private int StopID;
