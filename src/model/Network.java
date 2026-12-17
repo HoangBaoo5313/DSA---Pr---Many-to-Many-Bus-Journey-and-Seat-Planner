@@ -6,12 +6,14 @@ public class Network {
     private List<Route> Routes;
     private List<Trip> Trips;
     private List<Connection> Connections;
+    private List<Transfer> Transfers;
 
-    public Network(List<Stop> Stops, List<Route> Routes, List<Trip> Trips, List<Connection> Connections) {
+    public Network(List<Stop> Stops, List<Route> Routes, List<Trip> Trips, List<Connection> Connections, List<Transfer> Transfers) {
         this.Stops = Stops;
         this.Routes = Routes;
         this.Trips = Trips;
         this.Connections = Connections;
+        this.Transfers = Transfers;
     }
 
     public List<Stop> getStops() {
@@ -28,5 +30,9 @@ public class Network {
 
     public List<Connection> getConnections() {
         return Connections;
+    }
+
+    public List<Transfer> getTransfers() {
+        return Transfers;
     }
 }

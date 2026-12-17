@@ -2,20 +2,20 @@ package model;
 
 public class StopTime {
     private int StopID;
-    private String ArriveMin;
-    private String DepartMin;
+    private int ArriveMin;
+    private int DepartMin;
 
-    public StopTime(int StopID, String ArriveMin, String DepartMin) {
+    public StopTime(int StopID, int ArriveMin, int DepartMin) {
         this.StopID = StopID;
         this.ArriveMin = ArriveMin;
         this.DepartMin = DepartMin;
     }
 
-    public String getArriveMin() {
+    public int getArriveMin() {
         return ArriveMin;
     }
 
-    public String getDepartMin() {
+    public int getDepartMin() {
         return DepartMin;
     }
 

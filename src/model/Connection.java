@@ -5,10 +5,10 @@ public class Connection {
     private int ToStop;
     private int SegmentIndex;
     private int TripID;
-    private String ArriveMin;
-    private String DepartMin;
+    private int ArriveMin;
+    private int DepartMin;
 
-    public Connection(int TripID, int FromStop, int ToStop, String DepartMin, String ArriveMin, int SegmentIndex) {
+    public Connection(int TripID, int FromStop, int ToStop, int DepartMin, int ArriveMin, int SegmentIndex) {
         this.TripID = TripID;
         this.ArriveMin = ArriveMin;
         this.DepartMin = DepartMin;
@@ -33,16 +33,20 @@ public class Connection {
         return TripID;
     }
 
-    public String getArriveMin() {
+    public int getArriveMin() {
         return ArriveMin;
     }
 
-    public String getDepartMin() {
+    public int getDepartMin() {
         return DepartMin;
     }
 
     public String toString() {
         return "Trip " + TripID + ": " + FromStop + "->" + ToStop
-         + " (" + DepartMin + "->" + ArriveMin + "), seg " + SegmentIndex;
+         + " (" + toTime(DepartMin) + "->" + toTime(ArriveMin) + "), seg " + SegmentIndex;
+    }
+
+    static String toTime(int min) {
+        return String.format("%02d:%02d", min / 60, min % 60);
     }
 }

@@ -4,10 +4,10 @@ import java.util.List;
 public class Trip {
     private int RouteID;
     private int TripID;
-    private String Capacity;
+    private int Capacity;
     private List<StopTime> StopTime;
 
-    public Trip(int TripID, int RouteID, String Capacity, List<StopTime> StopTime) {
+    public Trip(int TripID, int RouteID, int Capacity, List<StopTime> StopTime) {
         this.TripID = TripID;
         this.Capacity = Capacity;
         this.StopTime = StopTime;
@@ -18,7 +18,7 @@ public class Trip {
         return TripID;
     }
 
-    public String getCapacity() {
+    public int getCapacity() {
         return Capacity;
     }
 
