@@ -1,7 +1,9 @@
-package com.busplanner.sim;
+package src.com.busplanner.generator.gui.model.sim;
 
-import com.busplanner.model.Booking;
-import com.busplanner.model.Walk;
+import src.com.busplanner.generator.gui.model.Booking;
+import src.com.busplanner.generator.gui.model.BookingStatus;
+import src.com.busplanner.generator.gui.model.Leg;
+import src.com.busplanner.generator.gui.model.Journey;
 
 import java.util.*;
 
@@ -20,10 +22,9 @@ public class Simulator {
             new Event.EventQueue();
 
 
-    // add booking update
-    public void put(Booking booking) {
+    public void put(Booking booking, Journey journey) {
 
-        int requestId = booking.request.id;
+        int requestId = booking.getRequestId();
 
         Booking oldBooking = bookings.get(requestId);
 
@@ -33,20 +34,19 @@ public class Simulator {
 
         bookings.put(requestId, booking);
 
-        // only update index if booking is served
-        if (!booking.isServed()) {
+        if (booking.getStatus().equals(BookingStatus.UNSERVED)){
             return;
         }
 
-        for (Walk leg : booking.itinerary.legs) {
+        for (Leg leg : journey.getLegs()) {
 
             if (leg.isRide()) {
 
-                addIndex(byTrip, leg.trip.id, requestId);
+                addIndex(byTrip, leg.getTripId(), requestId);
 
-                int from = leg.trip.stops[leg.boardIdx];
+                int from = leg.getTripId().stops[leg.getBoardIndex()];
 
-                int to = leg.trip.stops[leg.alightIdx];
+                int to = leg.getTripId().stops[leg.getAlightIndex()];
 
                 addIndex(byStop, from, requestId);
                 addIndex(byStop, to, requestId);
@@ -64,35 +64,35 @@ public class Simulator {
     // remove booking update
     public void remove(Booking booking) {
 
-        int requestId = booking.request.id;
+        int requestId = booking.getRequestId();
 
-        // only remove if the booking is still the same as in the map
+      
         if (bookings.get(requestId) != booking) {
             return;
         }
 
         bookings.remove(requestId);
 
-        if (!booking.isServed()) {
+        if (booking.getStatus().equals(BookingStatus.UNSERVED)) {
             return;
         }
 
-        for (Walk leg : booking.itinerary.legs) {
+        for (Leg leg : booking.journey.legs) {
 
             if (leg.isRide()) {
 
-                removeIndex(byTrip, leg.trip.id, requestId);
+                removeIndex(byTrip, leg.getTripId(), requestId);
 
-                int from = leg.trip.stops[leg.boardIdx];
-                int to = leg.trip.stops[leg.alightIdx];
+                int from = leg.getTripId().stops[leg.getBoardIndex()];
+                int to = leg.getTripId().stops[leg.getAlightIndex()];
 
                 removeIndex(byStop, from, requestId);
                 removeIndex(byStop, to, requestId);
 
             } else {
 
-                removeIndex(byStop, leg.walkFrom, requestId);
-                removeIndex(byStop, leg.walkTo, requestId);
+                removeIndex(byStop, leg.getWalkFrom(), requestId);
+                removeIndex(byStop, leg.getWalkTo(), requestId);
             }
         }
     }

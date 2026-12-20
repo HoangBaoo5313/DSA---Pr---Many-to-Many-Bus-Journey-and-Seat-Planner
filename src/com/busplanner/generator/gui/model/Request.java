@@ -1,4 +1,4 @@
-package com.busplanner.model;
+package src.com.busplanner.generator.gui.model;
 
 public class Request {
     private int requestId;

@@ -1,5 +1,5 @@
-package com.busplanner.generator;
-import com.busplanner.model.*;
+package src.com.busplanner.generator;
+import src.com.busplanner.generator.gui.model.*;
 import java.util.*;
 
 public class NetworkGenerator {

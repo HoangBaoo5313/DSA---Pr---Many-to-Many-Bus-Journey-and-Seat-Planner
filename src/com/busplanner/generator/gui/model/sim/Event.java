@@ -1,9 +1,9 @@
 
-package com.busplanner.sim;
+package src.com.busplanner.generator.gui.model.sim;
 
-import com.busplanner.model.Request;
-import com.busplanner.model.Network;
-import com.busplanner.model.Time;
+import src.com.busplanner.generator.gui.model.Request;
+import src.com.busplanner.generator.gui.model.Network;
+import src.com.busplanner.generator.gui.model.StopTime;
 
 import java.util.PriorityQueue;
 import java.util.concurrent.atomic.AtomicLong;
@@ -50,7 +50,6 @@ public class Event implements Comparable<Event> {
         this.order = counter.getAndIncrement();
     }
 
-    // delay event
     public static Event delay(int time, int tripId,
                               int stopIndex, int delaySeconds) {
 
@@ -61,7 +60,6 @@ public class Event implements Comparable<Event> {
         );
     }
 
-    // stop close event
     public static Event closeStop(int time, int stopId) {
 
         return new Event(
@@ -71,7 +69,6 @@ public class Event implements Comparable<Event> {
         );
     }
 
-    // stop reopen event
     public static Event reopenStop(int time, int stopId) {
 
         return new Event(
@@ -81,7 +78,6 @@ public class Event implements Comparable<Event> {
         );
     }
 
-    // new request event
     public static Event newRequest(int time, Request request) {
 
         return new Event(
@@ -91,7 +87,7 @@ public class Event implements Comparable<Event> {
         );
     }
 
-    // priority: time first -> same time, compare order
+   
     @Override
     public int compareTo(Event other) {
 
@@ -104,10 +100,10 @@ public class Event implements Comparable<Event> {
         return Long.compare(this.order, other.order);
     }
 
-    // event description for logging
+   
     public String describe(Network net) {
 
-        String prefix = "[" + Time.fmt(time) + "] ";
+        String prefix = "[" + StopTime.fmt(time) + "] ";
 
         switch (type) {
 
@@ -133,7 +129,7 @@ public class Event implements Comparable<Event> {
         }
     }
 
-    // manage event class
+   
     public static class EventQueue {
 
         private final PriorityQueue<Event> queue;
@@ -142,17 +138,14 @@ public class Event implements Comparable<Event> {
             queue = new PriorityQueue<>();
         }
 
-        // Add event
         public void schedule(Event event) {
             queue.offer(event);
         }
 
-        // Lấy và xóa sự kiện tiếp theo
         public Event poll() {
             return queue.poll();
         }
 
-        // Xem sự kiện tiếp theo
         public Event peek() {
             return queue.peek();
         }
