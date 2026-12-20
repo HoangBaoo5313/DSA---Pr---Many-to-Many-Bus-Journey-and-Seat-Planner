@@ -1,26 +1,29 @@
-package src.com.busplanner.generator.gui.model;
+package com.busplanner.model;
 
-public class Booking {
-    private int requestId;
-    private Journey journey;        
-    private BookingStatus status;
-    private String reason;          
 
-    public Booking(int requestId, Journey journey, BookingStatus status, String reason) {
-        this.requestId = requestId;
-        this.journey = journey;
-        this.status = status;
+public final class Booking {
+    public final Request request;
+    public final Itinerary itinerary;
+    public final Reason reason;
+
+    private Booking(Request request, Itinerary itinerary, Reason reason) {
+        this.request = request;
+        this.itinerary = itinerary;
         this.reason = reason;
     }
 
-    public int getRequestId() { return requestId; }
-    public Journey getJourney() { return journey; }
-    public BookingStatus getStatus() { return status; }
-    public String getReason() { return reason; }
+    public static Booking served(Request r, Itinerary it) { return new Booking(r, it, null); }
+    public static Booking unserved(Request r, Reason reason) { return new Booking(r, null, reason); }
 
-    @Override
-    public String toString() {
-        return "Booking " + requestId + " " + status
-             + (status == BookingStatus.UNSERVED ? " (" + reason + ")" : "");
+    public boolean isServed() { return itinerary != null; }
+
+    /** Thời gian chờ = giờ lên xe đầu tiên - giờ sẵn sàng xuất phát. */
+    public int waitSeconds() { return itinerary.firstBoardTime() - request.earliestDep; }
+
+    /** Tổng thời gian hành trình = giờ đến đích - giờ sẵn sàng xuất phát. */
+    public int travelSeconds() { return itinerary.arrivalTime() - request.earliestDep; }
+
+    @Override public String toString() {
+        return request.name + ": " + (isServed() ? itinerary.toString() : "UNSERVED(" + reason + ")");
     }
 }
