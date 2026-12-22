@@ -1,0 +1,54 @@
+# ============================================================================
+# TRANSFER + DYNAMIC EVENTS SCENARIO
+#   Small network: two lines cross at H (hub), with a walking path H <-> W.
+#   R1: P -> Q must transfer at H (from X1 to Y1), needs >= 2 minutes to transfer.
+#   R2: P -> Z also transfers at H, rides Y1.
+#   R3: K -> Q only rides line Y.
+# Events:
+#   07:59  X1 is delayed 5 minutes from P (before it departs at 08:00)
+#          -> R1 and R2 miss the connection to Y1 at H -> rebooked (Y2 / Y3, depends on seats).
+#   08:12  new request R4 P -> Z -> assigned to X2 + Y3.
+#   08:20  stop Q closes -> R1 is waiting at H (already rode X1) but destination Q is closed -> DISRUPTED;
+#          R3 has not boarded -> replanned from K, destination closed -> STOP_CLOSED.
+#   08:30  stop Q reopens -> try to serve the rejected passenger again (R3 -> Y3).
+# Y3 has 3 seats so there is still room for R3 after Q reopens.
+# ============================================================================
+NAME demo-transfer (transfers + disruptions)
+MIN_TRANSFER 120
+ 
+#  Name    x    y     (Coordinates are for GUI drawing)
+  STOP P   1    4
+  STOP H   5    4
+  STOP W   5    6
+  STOP R   9    4
+  STOP K   5    1
+  STOP Q   5    8
+  STOP Z   9    8
+ 
+#  Trip    Line   Capacity   Stop@Time  (arrival-departure when the bus dwells)
+#  Line X: P -> H -> R (two trips)
+  TRIP X1   X        3      P@08:00  H@08:08-08:08:30  R@08:15
+  TRIP X2   X        3      P@08:20  H@08:28-08:28:30  R@08:35
+ 
+#  Line Y: K -> H -> Q -> Z (three trips)
+  TRIP Y1   Y        2      K@08:05  H@08:11-08:11:30  Q@08:19  Z@08:24
+  TRIP Y2   Y        2      K@08:20  H@08:26-08:26:30  Q@08:34  Z@08:39
+  TRIP Y3   Y        3      K@08:35  H@08:41-08:41:30  Q@08:49  Z@08:54
+ 
+#  Line V: W -> Q (starts at W, next to the hub)
+  TRIP V1   V        2      W@08:15  Q@08:22
+ 
+#  Footpath: walk H <-> W in both directions, 150 seconds
+  FOOT2 H W 150
+ 
+#  Passenger    From Stop    To Stop     Depart Time
+    REQ R1          P           Q            07:55
+    REQ R2          P           Z            07:58
+    REQ R3          K           Q            08:00
+ 
+#  Events: time, type and details
+  EVENT 07:59 DELAY X1 P 5
+  EVENT 08:12 REQ R4 P Z 08:12
+  EVENT 08:20 CLOSE Q
+  EVENT 08:30 REOPEN Q
+ 

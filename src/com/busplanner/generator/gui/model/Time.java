@@ -1,25 +1,17 @@
 package src.com.busplanner.generator.gui.model;
 
-public class StopTime {
-    private int stopId;
-    private int arriveMin;
-    private int departMin;
+public final class Time {
+    private Time() {}
 
-    public StopTime(int stopId, int arriveMin, int departMin) {
-        this.stopId = stopId;
-        this.arriveMin = arriveMin;
-        this.departMin = departMin;
+    public static int parse(String hhmm) {
+        String[] p = hhmm.trim().split(":");
+        int h = Integer.parseInt(p[0]), m = Integer.parseInt(p[1]);
+        int s = p.length > 2 ? Integer.parseInt(p[2]) : 0;
+        return h * 3600 + m * 60 + s;
     }
 
-    public int getArriveMin() {
-        return arriveMin;
-    }
-
-    public int getDepartMin() {
-        return departMin;
-    }
-
-    public int getStopId() {
-        return stopId;
+    public static String fmt(int seconds) {
+        int h = seconds / 3600, m = (seconds % 3600) / 60, s = seconds % 60;
+        return s == 0 ? String.format("%02d:%02d", h, m) : String.format("%02d:%02d:%02d", h, m, s);
     }
 }

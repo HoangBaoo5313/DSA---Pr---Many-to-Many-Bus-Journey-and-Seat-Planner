@@ -1,5 +1,4 @@
-package com.busplanner.model;
-
+package src.com.busplanner.generator.gui.model;
 
 public final class Booking {
     public final Request request;

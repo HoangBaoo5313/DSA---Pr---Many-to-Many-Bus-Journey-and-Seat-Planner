@@ -1,37 +1,17 @@
 package src.com.busplanner.generator.gui.model;
 
-public class Request {
-    private int requestId;
-    private int originStop;
-    private int destinationStop;
-    private int earliestDepartMin;
-    private int createdMin;
+public final class Request {
+    public final int id;
+    public final String name;
+    public final int origin, dest, earliestDep;
 
-    public Request(int requestId, int originStop, int destinationStop, int earliestDepartMin, int createdMin) {
-        this.requestId = requestId;
-        this.originStop = originStop;
-        this.destinationStop = destinationStop;
-        this.earliestDepartMin = earliestDepartMin;
-        this.createdMin = createdMin;
+    public Request(int id, String name, int origin, int dest, int earliestDep) {
+        this.id = id;
+        this.name = name;
+        this.origin = origin;
+        this.dest = dest;
+        this.earliestDep = earliestDep;
     }
 
-    public int getRequestId() {
-        return requestId;
-    }
-
-    public int getOriginStop() {
-        return originStop;
-    }
-
-    public int getDestinationStop() {
-        return destinationStop;
-    }
-
-    public int getEarliestDepartMin() {
-        return earliestDepartMin;
-    }
-
-    public int getCreatedMin() {
-        return createdMin;
-    }
+    @Override public String toString() { return name; }
 }

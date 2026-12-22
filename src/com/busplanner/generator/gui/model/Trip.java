@@ -1,36 +1,44 @@
 package src.com.busplanner.generator.gui.model;
-import java.util.List;
 
-public class Trip {
-    private int routeId;
-    private int tripId;
-    private int capacity;
-    private List<StopTime> stopTimes;
+public final class Trip {
+    public final int id;
+    public final String name;
+    public final String line;
+    public final int capacity;
+    public final int[] stops;
+    public final int[] arr;
+    public final int[] dep;
 
-    public Trip(int tripId, int routeId, int capacity, List<StopTime> stopTimes) {
-        this.tripId = tripId;
+    public Trip(int id, String name, String line, int capacity, int[] stops, int[] arr, int[] dep) {
+        if (stops.length < 2 || stops.length != arr.length || stops.length != dep.length)
+            throw new IllegalArgumentException("Trip " + name + ": mảng stops/arr/dep không hợp lệ");
+        for (int i = 0; i < stops.length; i++) {
+            if (dep[i] < arr[i]) throw new IllegalArgumentException("Trip " + name + ": dep < arr tại " + i);
+            if (i > 0 && arr[i] < dep[i - 1]) throw new IllegalArgumentException("Trip " + name + ": thời gian đi lùi tại " + i);
+        }
+        this.id = id;
+        this.name = name;
+        this.line = line;
         this.capacity = capacity;
-        this.stopTimes = stopTimes;
-        this.routeId = routeId;
+        this.stops = stops;
+        this.arr = arr;
+        this.dep = dep;
     }
 
-    public int getTripId() {
-        return tripId;
+    public int stopCount() { return stops.length; }
+    public int segmentCount() { return stops.length - 1; }
+
+    public int indexOf(int stopId) {
+        for (int i = 0; i < stops.length; i++) if (stops[i] == stopId) return i;
+        return -1;
     }
 
-    public int getCapacity() {
-        return capacity;
+    public void delayFrom(int fromIdx, int seconds) {
+        for (int i = fromIdx; i < stops.length; i++) {
+            if (i > fromIdx) arr[i] += seconds;
+            dep[i] += seconds;
+        }
     }
 
-    public List<StopTime> getStopTimes() {
-        return stopTimes;
-    }
-
-    public int numStops() {
-        return stopTimes.size();
-    }
-
-    public int getRouteId() {
-        return routeId;
-    }
+    @Override public String toString() { return name; }
 }

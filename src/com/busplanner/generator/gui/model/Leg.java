@@ -1,37 +1,44 @@
 package src.com.busplanner.generator.gui.model;
 
-public class Leg {
-    private int tripId;
-    private int boardIndex;
-    private int alightIndex;
-    private int BoardMin;
-    private int AlightMin;
+public final class Leg {
+    public enum Kind { RIDE, WALK }
 
-    public Leg(int tripId, int boardIndex, int alightIndex, int BoardMin, int AlightMin) {
-        this.tripId = tripId;
-        this.boardIndex = boardIndex;
-        this.alightIndex = alightIndex;
-        this.BoardMin = BoardMin;
-        this.AlightMin = AlightMin;
+    public final Kind kind;
+    // RIDE
+    public final Trip trip;
+    public final int boardIdx, alightIdx;
+    // WALK
+    public final int walkFrom, walkTo, walkSeconds;
+
+    private Leg(Kind kind, Trip trip, int boardIdx, int alightIdx, int walkFrom, int walkTo, int walkSeconds) {
+        this.kind = kind;
+        this.trip = trip;
+        this.boardIdx = boardIdx;
+        this.alightIdx = alightIdx;
+        this.walkFrom = walkFrom;
+        this.walkTo = walkTo;
+        this.walkSeconds = walkSeconds;
     }
 
-    public int getTripId() {
-        return tripId;
+    public static Leg ride(Trip trip, int boardIdx, int alightIdx) {
+        if (boardIdx >= alightIdx) throw new IllegalArgumentException("boardIdx phải < alightIdx");
+        return new Leg(Kind.RIDE, trip, boardIdx, alightIdx, -1, -1, 0);
     }
 
-    public int getBoardIndex() {
-        return boardIndex;
+    public static Leg walk(int from, int to, int seconds) {
+        return new Leg(Kind.WALK, null, -1, -1, from, to, seconds);
     }
 
-    public int getAlightIndex() {
-        return alightIndex;
-    }
+    public boolean isRide() { return kind == Kind.RIDE; }
+    public int fromStop() { return isRide() ? trip.stops[boardIdx] : walkFrom; }
+    public int toStop() { return isRide() ? trip.stops[alightIdx] : walkTo; }
+    public int boardTime() { return trip.dep[boardIdx]; }
+    public int alightTime() { return trip.arr[alightIdx]; }
 
-    public int getBoardMin() {
-        return BoardMin;
-    }
-
-    public int getAlightMin() {
-        return AlightMin;
+    @Override public String toString() {
+        if (isRide())
+            return trip.name + " " + trip.stops[boardIdx] + "(" + Time.fmt(boardTime()) + ")->"
+                    + trip.stops[alightIdx] + "(" + Time.fmt(alightTime()) + ")";
+        return "đi bộ " + walkFrom + "->" + walkTo + " " + walkSeconds + "s";
     }
 }

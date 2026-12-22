@@ -1,0 +1,26 @@
+# ======================================================
+# CONFLICT SCENARIO: same network á demo-spec, but R2 requests BEFORE R1
+# Answers the assignment's question: does picking the earliest journey for
+# each passenger always serve the most passengers? -> NO.
+#   - FIFO: R2 takes the seat on T1 (B -> E, arrives 08:27, faster than T2),
+#     so R1 has no route left (NO_SEAT).
+#   - Hardest-first / Branch&Bound: R1 has only one option, so it goes first;
+#     R2 switches to T2, and both passengers are served.
+# =======================================================
+NAME demo-conflict (A18)
+MIN_TRANSFER 120
+
+#  Name    x    y     (Coordinates are for GUI drawing)
+  STOP A   1    1
+  STOP B   4    1
+  STOP D   8    1
+  STOP E   11   1
+  STOP C   7    4
+
+#  Trip    Line   Capacity   Stop+Time
+  TRIP T1   L1        1      A@08:05  B@08:10  D@08:25  E@08:27
+  TRIP T2   L2        1      B@08:12  C@08:22  E@08:32
+  
+#  Passenger    From Stop    To Stop     Depart Time
+    REQ R2          B           E            08:00
+    REQ R1          A           D            08:00

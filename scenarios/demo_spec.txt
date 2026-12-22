@@ -1,0 +1,28 @@
+# ======================================================
+# LIVE DEMONSTRATION
+# T1 (capacity 1) departs A 08:05, B 08:10, D 08:25, E 08:27
+# R1 rides A -> D, R2 rides B -> E, both cannot depart earlier than 08:00
+# R1 holds the seat on T1 across B-D, so R2 cannot ride the overlapping segment on T1
+# T2 (capacity 1) departs B 08:12 -> C 08:22 -> E 08:32 is a valid alternative
+# Expected result: R1 on T1 rides A -> D, R2 on T2 rides B -> E. Then one trip is delayed
+# =======================================================
+NAME demo-spec (A18)
+MIN_TRANSFER 120
+
+#  Name    x    y     (Coordinates are for GUI drawing)
+  STOP A   1    1
+  STOP B   4    1
+  STOP D   8    1
+  STOP E   11   1
+  STOP C   7    4
+
+#  Trip    Line   Capacity   Stop+Time
+  TRIP T1   L1        1      A@08:05  B@08:10  D@08:25  E@08:27
+  TRIP T2   L2        1      B@08:12  C@08:22  E@08:32
+  
+#  Passenger    From Stop    To Stop     Depart Time
+    REQ R1          A           D            08:00
+    REQ R2          B           E            08:00
+
+# Event: at 08:11, T2 announces delay 10 minutes from B 
+  EVENT 08:11 DELAY T2 B 10
