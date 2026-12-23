@@ -1,6 +1,6 @@
 # Quy ước chung: Bus Journey & Seat Planner (A18)
 
-Cập nhật 23/12/2026 theo bản chốt "class & thuật ngữ" của nhóm và cấu trúc của repo draft.
+Viết theo bản chốt "class & thuật ngữ" của nhóm và cấu trúc của repo draft.
 
 ## 1. Thư mục và package
 
