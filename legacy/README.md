@@ -1,6 +1,6 @@
 # legacy/ — code cũ chờ sửa theo model đã chốt
 
-Các file ở đây được dời nguyên trạng từ `main` (commit e68b599) trong lần dọn cấu trúc 23/12/2026.
+Các file ở đây được dời nguyên trạng từ `main` (commit e68b599) trong lần dọn cấu trúc.
 Chúng **không được biên dịch** (script chỉ biên dịch `src/`), để `main` luôn chạy được. Không file nào bị xoá.
 
 | File | Chủ | Vì sao chưa biên dịch được | Đích khi sửa xong |
