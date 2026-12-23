@@ -1,7 +1,7 @@
-package src.com.busplanner.io;
-import src.com.busplanner.generator.gui.model.Network;
-import src.com.busplanner.generator.gui.model.Request;
-import src.com.busplanner.generator.gui.model.sim.Event;
+package com.busplanner.io;
+import com.busplanner.model.Network;
+import com.busplanner.model.Request;
+import com.busplanner.sim.Event;
 
 import java.util.ArrayList;
 import java.util.List;

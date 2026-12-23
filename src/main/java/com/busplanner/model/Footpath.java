@@ -1,4 +1,4 @@
-package src.com.busplanner.generator.gui.model;
+package com.busplanner.model;
 
 public final class Footpath {
     public final int from, to, seconds;

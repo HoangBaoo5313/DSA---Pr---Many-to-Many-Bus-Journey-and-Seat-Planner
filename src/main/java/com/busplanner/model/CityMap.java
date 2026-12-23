@@ -1,4 +1,4 @@
-package src.com.busplanner.generator.gui.model;
+package com.busplanner.model;
 
 public final class CityMap {
     public static final int N = 1, E = 2, S = 4, W = 8;

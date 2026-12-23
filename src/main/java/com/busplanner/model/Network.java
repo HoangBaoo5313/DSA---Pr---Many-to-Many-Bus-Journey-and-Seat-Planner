@@ -1,4 +1,4 @@
-package src.com.busplanner.generator.gui.model;
+package com.busplanner.model;
 
 import java.util.ArrayList;
 import java.util.Comparator;

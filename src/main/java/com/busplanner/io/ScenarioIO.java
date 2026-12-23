@@ -1,6 +1,6 @@
-package src.com.busplanner.io;
-import src.com.busplanner.generator.gui.model.*;
-import src.com.busplanner.generator.gui.model.sim.Event;
+package com.busplanner.io;
+import com.busplanner.model.*;
+import com.busplanner.sim.Event;
 
 
 import java.io.IOException;

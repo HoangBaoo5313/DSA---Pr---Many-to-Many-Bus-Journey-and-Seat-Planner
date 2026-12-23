@@ -1,4 +1,4 @@
-package src.com.busplanner.generator.gui.model;
+package com.busplanner.model;
 
 public final class Stop {
     public static final int NEVER = Integer.MAX_VALUE;

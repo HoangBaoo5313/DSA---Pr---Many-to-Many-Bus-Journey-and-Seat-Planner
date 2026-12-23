@@ -1,9 +1,9 @@
 
-package src.com.busplanner.generator.gui.model.sim;
+package com.busplanner.sim;
 
-import src.com.busplanner.generator.gui.model.Request;
-import src.com.busplanner.generator.gui.model.Network;
-import src.com.busplanner.generator.gui.model.StopTime;
+import com.busplanner.model.Request;
+import com.busplanner.model.Network;
+import com.busplanner.model.Time;
 
 import java.util.PriorityQueue;
 import java.util.concurrent.atomic.AtomicLong;
@@ -103,7 +103,7 @@ public class Event implements Comparable<Event> {
    
     public String describe(Network net) {
 
-        String prefix = "[" + StopTime.fmt(time) + "] ";
+        String prefix = "[" + Time.fmt(time) + "] ";
 
         switch (type) {
 

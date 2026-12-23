@@ -25,3 +25,10 @@ replay_pid*
 
 out/
 bin/
+# Thêm khi dọn cấu trúc (23/12/2026)
+target/
+dist/
+.DS_Store
+.idea/
+.vscode/
+*.iml
