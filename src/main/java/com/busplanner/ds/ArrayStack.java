@@ -1,33 +1,25 @@
 package com.busplanner.ds;
-
 import java.util.Arrays;
-import java.util.NoSuchElementException;
 
-/** LIFO stack backed by an array that doubles in size when it is full. */
 public class ArrayStack<T> {
-    private Object[] data = new Object[8];
+    private Object[] data = new Object[16];
     private int size = 0;
-
+    
     public void push(T value) {
-        if (size == data.length) {
-            data = Arrays.copyOf(data, size * 2);
-        }
-        data[size] = value;
-        size++;
+        if (size == data.length) data = Arrays.copyOf(data, data.length * 2);
+        data[size++] = value;
     }
 
     public T pop() {
-        T value = peek();
+        if (size == 0) throw new RuntimeException("Stack is empty");
         size--;
+        T value = (T) data[size];
         data[size] = null;
         return value;
     }
 
-    @SuppressWarnings("unchecked")
     public T peek() {
-        if (isEmpty()) {
-            throw new NoSuchElementException("stack is empty");
-        }
+        if (size == 0) throw new RuntimeException("Stack is empty");
         return (T) data[size - 1];
     }
 
@@ -38,4 +30,10 @@ public class ArrayStack<T> {
     public int size() {
         return size;
     }
+
+    public static void main(String[] args) {
+    ArrayStack<Integer> s = new ArrayStack<>();
+    for (int i = 1; i <= 20; i++) s.push(i);
+    while (!s.isEmpty()) System.out.print(s.pop() + " ");
+}
 }

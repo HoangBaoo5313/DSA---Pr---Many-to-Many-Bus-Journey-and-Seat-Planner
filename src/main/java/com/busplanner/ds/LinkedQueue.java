@@ -1,16 +1,10 @@
 package com.busplanner.ds;
 
-import java.util.NoSuchElementException;
-
-/** FIFO queue backed by a singly linked list. */
 public class LinkedQueue<T> {
     private static class Node<T> {
-        final T value;
+        T value;
         Node<T> next;
-
-        Node(T value) {
-            this.value = value;
-        }
+        Node(T value) { this.value = value; }
     }
 
     private Node<T> head;
@@ -19,37 +13,39 @@ public class LinkedQueue<T> {
 
     public void enqueue(T value) {
         Node<T> node = new Node<>(value);
-        if (isEmpty()) {
+        if (tail == null) {
             head = node;
+            tail = node;
         } else {
             tail.next = node;
+            tail = node;
         }
-        tail = node;
         size++;
     }
 
     public T dequeue() {
-        T value = peek();
+        if (size == 0) throw new RuntimeException("Queue is empty");
+        T value = head.value;
         head = head.next;
-        if (head == null) {
-            tail = null;
-        }
+        if (head == null) tail = null;
         size--;
         return value;
     }
 
     public T peek() {
-        if (isEmpty()) {
-            throw new NoSuchElementException("queue is empty");
-        }
+        if (size == 0) throw new RuntimeException("Queue is empty");
         return head.value;
     }
 
-    public boolean isEmpty() {
-        return size == 0;
-    }
+    public boolean isEmpty() { return size == 0; }
+    public int size() { return size; }
 
-    public int size() {
-        return size;
+    public static void main(String[] args) {
+        LinkedQueue<Integer> q = new LinkedQueue<>();
+        for (int i = 1; i <= 5; i++) q.enqueue(i);
+        while (!q.isEmpty()) System.out.print(q.dequeue() + " ");
+        System.out.println();
+        q.enqueue(9);
+        System.out.println(q.dequeue());
     }
 }
