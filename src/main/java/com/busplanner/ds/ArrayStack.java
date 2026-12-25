@@ -32,8 +32,8 @@ public class ArrayStack<T> {
     }
 
     public static void main(String[] args) {
-    ArrayStack<Integer> s = new ArrayStack<>();
-    for (int i = 1; i <= 20; i++) s.push(i);
-    while (!s.isEmpty()) System.out.print(s.pop() + " ");
-}
+        ArrayStack<Integer> s = new ArrayStack<>();
+        for (int i = 1; i <= 20; i++) s.push(i);
+        while (!s.isEmpty()) System.out.print(s.pop() + " ");
+    }
 }
