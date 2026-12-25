@@ -26,8 +26,9 @@ public class AllTests {
         long t0 = System.nanoTime();
 
         ModelTests.register();       // model chung
+        DsTests.register();
         IoTests.register();          // Role 1: đọc file kịch bản
-        // RoutingTests.register();  // Role 2: bật khi có routing/
+        RoutingTests.register();
         // SeatTests.register();     // Role 3: bật khi có seats/, coord/
         // SimTests.register();      // Role 4: bật khi có sim/Simulator
 
