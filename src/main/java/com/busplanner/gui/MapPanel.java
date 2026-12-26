@@ -21,11 +21,13 @@ public class MapPanel extends JPanel {
     private int selectedTrip = -1;
     private double zoom = 1, scaleX = 1, scaleY = 1, ox, oy, panX, panY;
     private Point drag;
+    private JComponent summary;
     private final Map<Integer, Stop> stops = new HashMap<>();
     private final Map<Integer, Trip> trips = new HashMap<>();
     private IntConsumer stopClicked = id -> {};
 
     public MapPanel() {
+        setLayout(null);
         setBackground(Palette.MAP_BG); setToolTipText("");
         setPreferredSize(new Dimension(580,320));
         addMouseListener(new java.awt.event.MouseAdapter() {
@@ -66,6 +68,22 @@ public class MapPanel extends JPanel {
 
     public void resetZoom() { zoom = 1; panX = panY = 0; repaint(); }
 
+    /** The summary is a Swing child, so it remains fixed when the map is zoomed. */
+    public void setSummary(JComponent summary) {
+        if (this.summary != null) remove(this.summary);
+        this.summary=summary;
+        if (summary!=null) add(summary);
+        revalidate();
+        repaint();
+    }
+
+    @Override public void doLayout() {
+        if (summary!=null) {
+            Dimension size=summary.getPreferredSize();
+            summary.setBounds(8,8,size.width,size.height);
+        }
+    }
+
     private void transform() {
         double minX = Double.POSITIVE_INFINITY, minY = minX, maxX = -minX, maxY = -minX;
         List<Point> points = new ArrayList<>();
@@ -74,15 +92,24 @@ public class MapPanel extends JPanel {
         for (List<Point> path : data.routePaths().values()) points.addAll(path);
         for (Point p : points) { minX = Math.min(minX,p.x); minY = Math.min(minY,p.y); maxX = Math.max(maxX,p.x); maxY = Math.max(maxY,p.y); }
         if (points.isEmpty()) return;
-        double sx = Math.max(.1,(getWidth()-116.0)/Math.max(1,maxX-minX));
-        double sy = Math.max(.1,(getHeight()-76.0)/Math.max(1,maxY-minY));
-        // Không có hình học CityMap: chỉ là sơ đồ tuyến, giãn ngang để đọc ID.
-        // Có hình học thật: giữ nguyên tỉ lệ tọa độ.
-        boolean schematic = data.roads().isEmpty() && data.routePaths().isEmpty();
-        scaleX = (schematic ? sx : Math.min(sx,sy)) * zoom;
-        scaleY = (schematic ? sy : Math.min(sx,sy)) * zoom;
-        ox = getWidth()/2.0 - (minX+maxX)/2*scaleX + panX;
-        oy = getHeight()/2.0 - (minY+maxY)/2*scaleY + panY;
+        double spanX=Math.max(1,maxX-minX), spanY=Math.max(1,maxY-minY);
+        double left=31, right=getWidth()-31.0, top=24, bottom=getHeight()-24.0;
+        // Guarantee a clear corner at the default fit, without distorting the map.
+        if (summary!=null && summary.isVisible()) {
+            int summaryWidth=Math.max(summary.getWidth(),summary.getPreferredSize().width);
+            left=Math.max(left,8+summaryWidth+16);
+        }
+        double sx=Math.max(.1,(right-left)/spanX);
+        double sy=Math.max(.1,(bottom-top)/spanY);
+        boolean schematic=data.roads().isEmpty() && data.routePaths().isEmpty();
+        double fitX=schematic?sx:Math.min(sx,sy);
+        double fitY=schematic?sy:Math.min(sx,sy);
+        double centerX=Math.max(left+spanX*fitX/2,
+                Math.min(getWidth()/2.0,right-spanX*fitX/2));
+        double centerY=getHeight()/2.0;
+        scaleX=fitX*zoom; scaleY=fitY*zoom;
+        ox=centerX-(minX+maxX)/2*scaleX+panX;
+        oy=centerY-(minY+maxY)/2*scaleY+panY;
     }
 
     private Point2D point(Point p) { 
@@ -137,7 +164,7 @@ public class MapPanel extends JPanel {
         Point p=raw(id);if(p==null)return;Point2D q=point(p);int x=(int)q.getX(),y=(int)q.getY();g.setColor(c);g.setStroke(new BasicStroke(3));g.drawOval(x-10,y-10,20,20);
         g.setFont(Palette.SMALL.deriveFont(Font.BOLD));
         int w=g.getFontMetrics().stringWidth(label)+12;
-        int lx=Math.max(1,Math.min(getWidth()-w-1,x+12)), ly=Math.max(1,Math.min(getHeight()-19,y+dy-12));
+        int lx=Math.max(1,Math.min(getWidth()-w-1,x+12)), ly=Math.max(1,Math.min(getHeight()-19,y+(y+dy+6>getHeight()?-dy:dy)-12));
         g.fillRoundRect(lx,ly,w,18,7,7);g.setColor(Palette.WHITE);g.drawString(label,lx+6,ly+13);
     }
     @Override protected void paintComponent(Graphics graphics) {

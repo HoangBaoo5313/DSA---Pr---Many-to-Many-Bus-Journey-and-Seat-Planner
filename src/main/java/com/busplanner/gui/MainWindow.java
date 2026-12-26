@@ -126,7 +126,6 @@ public class MainWindow extends JFrame {
         };
         private final Map<Mode,JButton> nav = new EnumMap<>(Mode.class);
         private final JLabel[] metricValues = new JLabel[4];
-        private final JLabel[] metricNotes = new JLabel[4];
         private final Map<JComponent,JPanel> optionSwitcher = new LinkedHashMap<>();
         private final Map<JComponent,JLabel> demoOptionLabels = new LinkedHashMap<>();
         private MapData data;
@@ -144,15 +143,13 @@ public class MainWindow extends JFrame {
             add(header(), BorderLayout.NORTH);
             JPanel workspace = new Workspace();
             workspace.setOpaque(false);
-            workspace.setBorder(new EmptyBorder(12,18,6,18));
+            workspace.setBorder(new EmptyBorder(5,12,4,12));
             JPanel top = new JPanel();
             top.setOpaque(false);
             top.setLayout(new BoxLayout(top,BoxLayout.Y_AXIS));
             top.add(heading());
-            top.add(Box.createVerticalStrut(10));
+            top.add(Box.createVerticalStrut(5));
             top.add(toolbar());
-            top.add(Box.createVerticalStrut(10));
-            top.add(metrics());
             workspace.add(top,BorderLayout.NORTH);
             workspace.add(content(),BorderLayout.CENTER);
             JPanel foot = new JPanel(new BorderLayout());
@@ -225,7 +222,7 @@ public class MainWindow extends JFrame {
             p.setBackground(Palette.WHITE);
             p.setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createMatteBorder(0,0,1,0,Palette.GRID),
-                    new EmptyBorder(8,18,8,18)));
+                    new EmptyBorder(5,12,5,12)));
             JPanel brand = transparent(new BorderLayout(9,0));
             JLabel icon = new JLabel(new BusIcon());
             brand.add(icon,BorderLayout.WEST);
@@ -237,7 +234,7 @@ public class MainWindow extends JFrame {
             for (Mode m:Mode.values()) {
                 JButton b = btn(shortTitles[m.ordinal()],false,()->setMode(m));
                 b.setToolTipText(title(m));
-                b.setBorder(new EmptyBorder(8,5,8,5));
+                b.setBorder(new EmptyBorder(5,4,5,4));
                 nav.put(m,b);
                 tabs.add(b);
             }
@@ -246,42 +243,41 @@ public class MainWindow extends JFrame {
         }
         private JPanel heading() {
             JPanel p = transparent(new BorderLayout(8,0));
-            p.add(titleBlock(Palette.label("Điều phối hành trình xe buýt",
-                    Palette.BOLD.deriveFont(25f),Palette.TEXT),context));
+            p.add(context);
             source.setOpaque(true);
             source.setBackground(Palette.SELECT);
-            source.setBorder(new EmptyBorder(7,12,7,12));
-            JPanel end = transparent(new FlowLayout(FlowLayout.RIGHT,0,4));
+            source.setBorder(new EmptyBorder(2,7,2,7));
+            JPanel end = transparent(new FlowLayout(FlowLayout.RIGHT,0,0));
             end.add(source);
             p.add(end,BorderLayout.EAST);
             return p;
         }
         private static JPanel field(String label,JComponent component) {
-            JPanel p = transparent(new BorderLayout(0,4));
+            JPanel p = transparent(new BorderLayout(0,2));
             p.add(Palette.label(label,Palette.SMALL.deriveFont(Font.BOLD),Palette.MUTED),BorderLayout.NORTH);
             p.add(component);
             return p;
         }
         private JPanel toolbar() {
-            JPanel p = Palette.card(new BorderLayout(0,8),10);
+            JPanel p = Palette.card(new BorderLayout(0,4),6);
             JPanel opts = transparent(new GridBagLayout());
             String[] names={"Kịch bản","Planner","Seed","Trạm","Ghế/chuyến","Yêu cầu","Khung giờ"};
             JComponent[] fields={scenario,planner,seed,stops,capacity,requests,window};
             int[] widths={180,130,66,66,78,74,178};
             for (int i=0;i<fields.length;i++) {
-                fields[i].setPreferredSize(new Dimension(widths[i],31));
-                fields[i].setMinimumSize(new Dimension(i==0||i==1||i==6?100:52,30));
+                fields[i].setPreferredSize(new Dimension(widths[i],25));
+                fields[i].setMinimumSize(new Dimension(i==0||i==1||i==6?100:52,24));
                 GridBagConstraints c = new GridBagConstraints();
                 c.gridx=i; c.weightx=widths[i]; c.fill=GridBagConstraints.HORIZONTAL;
                 c.insets=new Insets(0,0,0,i==fields.length-1?0:8);
                 JComponent editor = fields[i];
                 if (i >= 2) {
                     JPanel switcher=transparent(new CardLayout());
-                    switcher.setPreferredSize(new Dimension(widths[i],31));
+                    switcher.setPreferredSize(new Dimension(widths[i],25));
                     JLabel readOnly=Palette.label("—",Palette.NORMAL,Palette.MUTED);
                     readOnly.setOpaque(true);readOnly.setBackground(Palette.INPUT);
                     readOnly.setBorder(BorderFactory.createCompoundBorder(
-                            BorderFactory.createLineBorder(Palette.GRID),new EmptyBorder(4,8,4,8)));
+                            BorderFactory.createLineBorder(Palette.GRID),new EmptyBorder(2,6,2,6)));
                     readOnly.setToolTipText("Thông số demo cố định; không chỉnh được.");
                     switcher.add(editor,"WFC");
                     switcher.add(readOnly,"DEMO");
@@ -297,30 +293,37 @@ public class MainWindow extends JFrame {
             actions.add(btn("Chạy mô phỏng",true,this::run));
             actions.add(btn("Tải lại kịch bản",false,this::reload));
             actions.add(btn("So sánh 3 planner",false,this::compare));
+            for (Component item:actions.getComponents())
+                if (item instanceof JButton) ((JButton)item).setBorder(new EmptyBorder(4,9,4,9));
             p.add(actions,BorderLayout.CENTER);
             return p;
         }
+        /** Compact summary displayed inside the map, with live values from refreshMetrics(). */
         private JPanel metrics() {
-            JPanel p=transparent(new GridLayout(1,4,9,0));
+            JPanel p=Palette.card(new GridBagLayout(),7);
             String[] names={"Tổng yêu cầu","Đã bố trí","Unserved","Tuyến xe"};
             Color[] colors={Palette.TEXT,Palette.GREEN,Palette.BAD,Palette.ACCENT};
-            for(int i=0;i<4;i++) {
-                JPanel metric=Palette.card(new BorderLayout(0,3),8);
-                metric.add(Palette.label(names[i],Palette.SMALL.deriveFont(Font.BOLD),Palette.MUTED),BorderLayout.NORTH);
-                JPanel row=transparent(new BorderLayout(2,0));
-                metricValues[i]=Palette.label("—",Palette.BOLD.deriveFont(25f),colors[i]);
-                metricNotes[i]=Palette.label("",Palette.SMALL,Palette.MUTED);
-                metricNotes[i].setHorizontalAlignment(SwingConstants.RIGHT);
-                row.add(metricValues[i],BorderLayout.WEST);
-                row.add(metricNotes[i]);
-                metric.add(row);
-                p.add(metric);
+            for (int i=0;i<names.length;i++) {
+                GridBagConstraints label=new GridBagConstraints();
+                label.gridx=0; label.gridy=i; label.weightx=1;
+                label.anchor=GridBagConstraints.WEST;
+                label.fill=GridBagConstraints.HORIZONTAL;
+                label.insets=new Insets(2,0,2,10);
+                p.add(Palette.label(names[i],Palette.SMALL,Palette.MUTED),label);
+                GridBagConstraints value=new GridBagConstraints();
+                value.gridx=1; value.gridy=i; value.anchor=GridBagConstraints.EAST;
+                value.insets=new Insets(2,0,2,0);
+                metricValues[i]=Palette.label("—",Palette.BOLD.deriveFont(14f),colors[i]);
+                metricValues[i].setHorizontalAlignment(SwingConstants.RIGHT);
+                // Reserve room for large request counts so the card stays stable.
+                metricValues[i].setPreferredSize(new Dimension(29,18));
+                p.add(metricValues[i],value);
             }
             return p;
         }
         private JPanel content() {
-            JPanel left=transparent(new BorderLayout(0,10));
-            JPanel mapCard=Palette.card(new BorderLayout(0,8),10);
+            JPanel left=transparent(new BorderLayout(0,6));
+            JPanel mapCard=Palette.card(new BorderLayout(0,4),6);
             JPanel head=transparent(new BorderLayout(8,0));
             head.add(titleBlock(Palette.label("Bản đồ & mạng lưới",Palette.BOLD.deriveFont(17f),Palette.TEXT),mapSubtitle));
             JPanel tools=transparent(new FlowLayout(FlowLayout.RIGHT,4,0));
@@ -329,8 +332,10 @@ public class MainWindow extends JFrame {
             JButton plus=btn("+",false,()->map.zoom(1)); plus.setToolTipText("Phóng to bản đồ");
             JButton fit=btn("Vừa khung",false,map::resetZoom); fit.setToolTipText("Đặt lại mức zoom và vị trí");
             tools.add(minus); tools.add(plus); tools.add(fit);
+            for (JButton b : new JButton[]{minus,plus,fit}) b.setBorder(new EmptyBorder(4,7,4,7));
             head.add(tools,BorderLayout.EAST);
             mapCard.add(head,BorderLayout.NORTH);
+            map.setSummary(metrics());
             mapCard.add(map);
             legend.setOpaque(false);
             JScrollPane legendScroll=Palette.scroll(legend);
@@ -339,15 +344,15 @@ public class MainWindow extends JFrame {
             legendScroll.getViewport().setOpaque(false);
             mapCard.add(legendScroll,BorderLayout.SOUTH);
             left.add(mapCard);
-            JPanel timelineCard=Palette.card(new BorderLayout(0,4),10);
+            JPanel timelineCard=Palette.card(new BorderLayout(0,2),6);
             JPanel timelineHead=transparent(new BorderLayout());
             timelineHead.add(timelineTitle);
             timelineHead.add(timelineDuration,BorderLayout.EAST);
             timelineCard.add(timelineHead,BorderLayout.NORTH);
             timelineCard.add(compactTimeline);
-            timelineCard.setPreferredSize(new Dimension(480,112));
+            timelineCard.setPreferredSize(new Dimension(480,81));
             left.add(timelineCard,BorderLayout.SOUTH);
-            JPanel side=Palette.card(new BorderLayout(0,9),12);
+            JPanel side=Palette.card(new BorderLayout(0,6),8);
             side.add(titleBlock(rightTitle,rightSubtitle),BorderLayout.NORTH);
             right.setOpaque(false);
             right.add(journeyPanel(),Mode.JOURNEYS.name());
@@ -357,18 +362,29 @@ public class MainWindow extends JFrame {
             right.add(eventPanel(),Mode.EVENTS.name());
             side.add(right);
             left.setMinimumSize(new Dimension(440,180));
-            side.setMinimumSize(new Dimension(330,180));
-            // Tỉ lệ gần 2:1 giống phương án C, vẫn kéo divider để xem bảng lớn.
-            JSplitPane split=new JSplitPane(JSplitPane.HORIZONTAL_SPLIT,left,side);
+            side.setMinimumSize(new Dimension(350,180));
+            // Ưu tiên vùng bản đồ; vẫn kéo divider để mở rộng nội dung bên phải.
+            JSplitPane split=new JSplitPane(JSplitPane.HORIZONTAL_SPLIT,left,side) {
+                private boolean initialLayout;
+                @Override public void doLayout() {
+                    if (!initialLayout && getWidth()>0) {
+                        initialLayout=true;
+                        int available=getWidth()-getDividerSize();
+                        int target=Math.min((int)(available*.69),available-side.getMinimumSize().width);
+                        setDividerLocation(Math.max(left.getMinimumSize().width,target));
+                    }
+                    super.doLayout();
+                }
+            };
             split.setContinuousLayout(true);
-            split.setResizeWeight(.66);
-            split.setDividerSize(10);
+            split.setResizeWeight(.70);
+            split.setDividerSize(7);
             split.setBorder(null);
             split.setOpaque(false);
             split.setBackground(Palette.BG);
             split.setOneTouchExpandable(false);
-            left.setPreferredSize(new Dimension(850,400));
-            side.setPreferredSize(new Dimension(425,400));
+            left.setPreferredSize(new Dimension(920,400));
+            side.setPreferredSize(new Dimension(395,400));
             JPanel p=transparent(new BorderLayout());
             p.add(split);
             return p;
@@ -764,10 +780,10 @@ public class MainWindow extends JFrame {
             metricValues[1].setText(data==null?"—":""+served);
             metricValues[2].setText(data==null?"—":""+failed);
             metricValues[3].setText(data==null?"—":""+totalLines);
-            metricNotes[0].setText(data==null?"":pending+" chờ xử lý");
-            metricNotes[1].setText(journeys.isEmpty()?"":Math.round(served*100.0/journeys.size())+"% yêu cầu");
-            metricNotes[2].setText(data==null?"":"Không phục vụ");
-            metricNotes[3].setText(data==null?"":totalStops+" trạm");
+            metricValues[0].setToolTipText(data==null?"":pending+" chờ xử lý");
+            metricValues[1].setToolTipText(journeys.isEmpty()?"":Math.round(served*100.0/journeys.size())+"% yêu cầu");
+            metricValues[2].setToolTipText(data==null?"":"Không phục vụ");
+            metricValues[3].setToolTipText(data==null?"":totalStops+" trạm");
             mapSubtitle.setText(data==null?"Chưa có mạng lưới":totalStops+" trạm · "+totalLines+" tuyến xe buýt"+(data.roads().isEmpty()&&data.routePaths().isEmpty()?" · sơ đồ tuyến":""));
             source.setText(data==null?"Chưa nạp dữ liệu":demo?"Dữ liệu minh họa":"Dữ liệu kịch bản");
             switch(mode) {
@@ -790,15 +806,15 @@ public class MainWindow extends JFrame {
 
     /** Màn hình thấp vẫn có thể cuộn, tránh ép bản đồ và danh sách xuống 0px. */
     private static final class Workspace extends JPanel implements Scrollable {
-        Workspace(){super(new BorderLayout(0,10));}
+        Workspace(){super(new BorderLayout(0,6));}
         @Override public Dimension getPreferredSize(){
-            return new Dimension(1000,Math.max(680,super.getPreferredSize().height));
+            return new Dimension(1000,Math.max(610,super.getPreferredSize().height));
         }
         public Dimension getPreferredScrollableViewportSize(){return getPreferredSize();}
         public int getScrollableUnitIncrement(Rectangle visible,int orientation,int direction){return 24;}
         public int getScrollableBlockIncrement(Rectangle visible,int orientation,int direction){return Math.max(24,visible.height-40);}
         public boolean getScrollableTracksViewportWidth(){return true;}
-        public boolean getScrollableTracksViewportHeight(){return getParent() instanceof JViewport && getParent().getHeight()>=680;}
+        public boolean getScrollableTracksViewportHeight(){return getParent() instanceof JViewport && getParent().getHeight()>=getPreferredSize().height;}
     }
 
     private static final class PlaceholderField extends JTextField {

@@ -47,7 +47,7 @@ public class TimelinePanel extends JPanel implements Scrollable {
 
     @Override
     public Dimension getPreferredSize() {
-        return compact ? new Dimension(300, 65) : new Dimension(410, Math.max(180, TOP + journeys.size() * ROW + 30));
+        return compact ? new Dimension(300, 42) : new Dimension(410, Math.max(180, TOP + journeys.size() * ROW + 30));
     }
 
     @Override
@@ -108,7 +108,7 @@ public class TimelinePanel extends JPanel implements Scrollable {
                 g.setColor(j.status() == Status.UNSERVED ? Palette.BAD : Palette.MUTED);
                 g.setFont(Palette.SMALL);
                 g.drawString(j.status() == Status.PENDING ? "Chưa xử lý" : "Không phục vụ: " + j.reason(), start + 7,
-                        y + 24);
+                        y + 20);
                 continue;
             }
 
@@ -120,7 +120,7 @@ public class TimelinePanel extends JPanel implements Scrollable {
             }
             g.setColor(Palette.TEXT);
             g.setFont(Palette.SMALL);
-            g.drawString(Palette.time(j.arrival()).substring(0, 5), x(j.arrival(), min, px) + 5, y + 24);
+            g.drawString(Palette.time(j.arrival()).substring(0, 5), x(j.arrival(), min, px) + 5, y + 20);
         }
 
         if (simTime >= min && simTime <= max) {
@@ -145,7 +145,7 @@ public class TimelinePanel extends JPanel implements Scrollable {
             g.drawString(message, 8, Math.max(20, getHeight() / 2));
             return;
         }
-        int x0 = 8, width = Math.max(1, getWidth() - 16), y = 12;
+        int x0 = 5, width = Math.max(1, getWidth() - 10), y = 3;
         int span = Math.max(1, j.arrival() - j.ready());
         double px = width / (double) span;
         int cur = j.ready();
@@ -162,12 +162,12 @@ public class TimelinePanel extends JPanel implements Scrollable {
         }
         g.setFont(Palette.SMALL); g.setColor(Palette.MUTED);
         String ready = Palette.time(j.ready()), arrival = Palette.time(j.arrival());
-        g.drawString(ready, x0, y + 40);
-        g.drawString(arrival, x0 + width - g.getFontMetrics().stringWidth(arrival), y + 40);
+        g.drawString(ready, x0, y + 33);
+        g.drawString(arrival, x0 + width - g.getFontMetrics().stringWidth(arrival), y + 33);
         if (simTime >= j.ready() && simTime <= j.arrival()) {
             int xx = x0 + (int) Math.round((simTime - j.ready()) * px);
             g.setColor(Palette.BAD); g.setStroke(new BasicStroke(2));
-            g.drawLine(xx, y - 5, xx, y + 24);
+            g.drawLine(xx, y - 5, xx, y + 20);
         }
     }
 
@@ -176,18 +176,18 @@ public class TimelinePanel extends JPanel implements Scrollable {
         if (b <= a) return;
         int x = x0 + (int)Math.round((a-start)*px);
         int w = Math.max(1,x0+(int)Math.round((b-start)*px)-x-1);
-        g.setColor(fill); g.fillRoundRect(x,y,w,22,6,6);
+        g.setColor(fill); g.fillRoundRect(x,y,w,18,6,6);
         if (hatch) {
-            Graphics2D h = (Graphics2D)g.create(); h.clipRect(x,y,w,22);
+            Graphics2D h = (Graphics2D)g.create(); h.clipRect(x,y,w,18);
             h.setColor(Palette.GRID);
-            for(int k=x-22;k<x+w;k+=6) h.drawLine(k,y+22,k+22,y);
+            for(int k=x-18;k<x+w;k+=6) h.drawLine(k,y+18,k+18,y);
             h.dispose();
         }
         g.setFont(Palette.SMALL.deriveFont(Font.BOLD));
         int tw=g.getFontMetrics().stringWidth(label);
         if (tw+8 < w) {
             g.setColor(fill.equals(Palette.WAIT)?Palette.TEXT:Palette.WHITE);
-            g.drawString(label,x+(w-tw)/2,y+15);
+            g.drawString(label,x+(w-tw)/2,y+13);
         }
     }
 
