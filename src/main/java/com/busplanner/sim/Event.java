@@ -1,4 +1,3 @@
-
 package com.busplanner.sim;
 
 import com.busplanner.model.Request;
@@ -100,34 +99,46 @@ public class Event implements Comparable<Event> {
         return Long.compare(this.order, other.order);
     }
 
+
+    private static String stopName(Network net, int stopId) {
+
+        for (var stop : net.stops) {
+
+            if (stop.id == stopId) {
+            return stop.name;
+            }
+        }
+        return "ID " + stopId;
+    }
+
    
     public String describe(Network net) {
 
         String prefix = "[" + Time.fmt(time) + "] ";
 
-        switch (type) {
+    switch (type) {
 
-            case DELAY_TRIP:
-                return prefix + "Chuyến " + tripId
-                        + " trễ " + delaySeconds / 60.0
-                        + " phút từ trạm thứ " + stopIndex;
+        case DELAY_TRIP:
+            return prefix + "Chuyến " + tripId
+                    + " trễ " + delaySeconds / 60.0
+                    + " phút từ vị trí trạm index " + stopIndex;
 
-            case CLOSE_STOP:
-                return prefix + "Đóng trạm "
-                        + net.stop(stopId).name;
+        case CLOSE_STOP:
+            return prefix + "Đóng trạm "
+                    + stopName(net, stopId);
 
-            case REOPEN_STOP:
-                return prefix + "Mở lại trạm "
-                        + net.stop(stopId).name;
+        case REOPEN_STOP:
+            return prefix + "Mở lại trạm "
+                    + stopName(net, stopId);
 
-            case NEW_REQUEST:
-                return prefix + "Yêu cầu mới: "
-                        + request.name;
+        case NEW_REQUEST:
+            return prefix + "Yêu cầu mới: R"
+                    + request.id;
 
-            default:
-                return prefix + "Unknown event";
-        }
+        default:
+            return prefix + "Sự kiện không xác định";
     }
+    }  
 
    
     public static class EventQueue {
@@ -163,3 +174,5 @@ public class Event implements Comparable<Event> {
         }
     }
 }
+
+
