@@ -12,7 +12,7 @@ src/main/java/com/busplanner/
   ds/       chung    LinkedQueue, ArrayStack, MinHeap, UnionFind, SegmentTree (tự cài)
   model/    chung    12 class đã chốt (Stop, Trip, Connection, Footpath, Request, Leg,
                      Itinerary, Booking, Reason, Network, CityMap, Time)
-  gen/      Role 1   CityGenerator, WfcGenerator, RoadGraph, AStarWalker, ...
+  generator/ Role 1  CityGenerator, GenParams, RequestGenerator
   io/       Role 1   Scenario, ScenarioIO
   check/    Role 1   Checker
   routing/  Role 2   CsaRouter, AlternativeFinder
@@ -24,7 +24,6 @@ src/main/java/com/busplanner/
 src/test/java/com/busplanner/
   AllTests.java      chỉ gọi các file test bên dưới
   ModelTests.java, IoTests.java, RoutingTests.java, SeatTests.java, SimTests.java, ...
-legacy/              code cũ chưa sửa theo model mới, KHÔNG được biên dịch
 ```
 
 - Không viết `src.` trong `package` hay `import`. Ví dụ đúng: `package com.busplanner.routing;`.
@@ -32,7 +31,6 @@ legacy/              code cũ chưa sửa theo model mới, KHÔNG được biê
 - `model/` và `ds/` là vùng chung: muốn đổi phải báo cả nhóm, PR do trưởng nhóm duyệt.
 - **Chiều phụ thuộc chỉ đi một hướng:** `gui`, `app` → `sim` → `coord` → `routing`, `seats` → `model`, `ds`.
   Không package lõi nào (`model`, `routing`, `seats`, `coord`, `check`) được `import` `gui` hay `sim`.
-- `legacy/` chỉ là chỗ giữ code cũ. Sửa xong file nào theo model mới thì chuyển về đúng package trong `src/main/java`.
 
 ## 2. Model và thời gian
 
