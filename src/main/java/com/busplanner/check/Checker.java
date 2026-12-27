@@ -70,6 +70,9 @@ public final class Checker {
                     else if (w != l.walkSeconds) errors.add(r.name + ": wrong walk time");
 
                     boolean isLast = (i == legs.size() - 1);
+                    int arriveWalk = time + l.walkSeconds;
+                    if (l.walkTo >= 0 && l.walkTo < net.stops.size() && net.stop(l.walkTo).closedAt(arriveWalk))
+                        errors.add(r.name + ": walks to closed stop " + net.stop(l.walkTo).name);
                     time = time + l.walkSeconds;
                     if (lastWasRide && !isLast) time = time + net.minTransfer;
 
@@ -120,5 +123,14 @@ public final class Checker {
         bad3.add(Booking.served(r1, new Itinerary(List.of(Leg.ride(t1, 0, 2)))));
         bad3.add(Booking.served(r2, new Itinerary(List.of(Leg.ride(t1, 1, 3)))));
         System.out.println("bad3 (over capacity): " + check(net, bad3));
+
+        int d = net.stopByName("D").id, e =net.stopByName("E").id;
+        net.addFootpath(d, e, 150);
+        Request wc = new Request(12, "WalkClosed", net.stopByName("A").id, e, Time.parse("08:00"));
+        List<Booking> walkOk = List.of(Booking.served(wc, new Itinerary(List.of(Leg.ride(t1, 0, 2), Leg.walk(d, e, 150)))));
+        System.out.println("walk, E open (expect[]): " + check(net, walkOk));
+        net.stop(e).closedFrom = Time.parse("08:27");
+        System.out.println("bad4 (walk to closed stop): " + check(net, walkOk));
+        net.stop(e).closedFrom = Stop.NEVER;
     }
 }

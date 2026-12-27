@@ -28,6 +28,7 @@ public class AllTests {
         ModelTests.register();       // model chung
         DsTests.register();
         IoTests.register();          // Role 1: đọc file kịch bản
+        CheckTests.register();       // Role 1: kiểm tra độc lập
         RoutingTests.register();
         SeatTests.register();       // Role 3: ghế và điều phối
         SimTests.register();      // Role 4: bật khi có sim/Simulator
