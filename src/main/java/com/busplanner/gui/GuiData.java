@@ -51,6 +51,7 @@ public final class GuiData {
 
     public static final class JourneyView {
         private final int id;
+        private final String name;
         private final int origin;
         private final int destination;
         private final int ready;
@@ -60,7 +61,12 @@ public final class GuiData {
         private final int arrival;
 
         public JourneyView(int id, int origin, int destination, int ready, Status status, String reason, List<LegView> legs, int arrival) {
+            this(id, "R" + id, origin, destination, ready, status, reason, legs, arrival);
+        }
+
+        public JourneyView(int id, String name, int origin, int destination, int ready, Status status, String reason, List<LegView> legs, int arrival) {
             this.id = id;
+            this.name = name;
             this.origin = origin;
             this.destination = destination;
             this.ready = ready;
@@ -71,6 +77,7 @@ public final class GuiData {
         }
 
         public int id() { return id; }
+        public String name() { return name; }
         public int origin() { return origin; }
         public int destination() { return destination; }
         public int ready() { return ready; }
@@ -139,6 +146,7 @@ public final class GuiData {
     }
 
     public static final class Options {
+        public static final String SPEC_SCENARIO = "Demo đề (demo_spec.txt)";
         private final String scenario;
         private final String planner;
         private final int seed;

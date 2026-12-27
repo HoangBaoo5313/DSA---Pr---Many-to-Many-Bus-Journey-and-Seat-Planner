@@ -6,6 +6,10 @@ import com.busplanner.generator.*;
 import com.busplanner.gui.AppState.*;
 import com.busplanner.gui.GuiData.*;
 import com.busplanner.model.*;
+import com.busplanner.io.Scenario;
+import com.busplanner.io.ScenarioIO;
+import java.io.IOException;
+import java.nio.file.Path;
 import com.busplanner.seats.*;
 import com.busplanner.sim.Event;
 import com.busplanner.sim.Simulator;
@@ -19,8 +23,19 @@ public final class PlannerCore implements AppState.Core {
     private Network network;
     private Simulator simulator;
     private List<Request> requests = List.of();
+    private Event.EventQueue scenarioEvents = new Event.EventQueue();
 
     @Override public ScenarioData generate(Options options) {
+        if (Options.SPEC_SCENARIO.equals(options.scenario())) {
+            Path file = Path.of("scenarios", "demo_spec.txt");
+            try {
+                Scenario scenario = ScenarioIO.load(file);
+                return load(scenario.network, scenario.requests, scenario.events);
+            } catch (IOException ex) {
+                throw new IllegalStateException("Không mở được " + file.toAbsolutePath()
+                        + ". Hãy chạy ứng dụng từ thư mục gốc project.", ex);
+            }
+        }
         GenParams p = new GenParams();
         p.seed = options.seed();
         p.targetStops = options.stops();
@@ -35,11 +50,17 @@ public final class PlannerCore implements AppState.Core {
             gen.windowEnd = Time.parse("08:00");
         }
         List<Request> generated = List.copyOf(gen.generate(options.requests()));
+        return load(next, generated, List.of());
+    }
+
+    private ScenarioData load(Network next, List<Request> input, List<Event> events) {
         MapData map = GuiAdapter.toMapData(next);
         network = next;
-        requests = generated;
+        requests = List.copyOf(input);
         simulator = null;
-        return new ScenarioData(map, generated);
+        scenarioEvents.clear();
+        for (Event event : events) scenarioEvents.schedule(event);
+        return new ScenarioData(map, requests);
     }
 
     private void requireNetwork() {
@@ -103,6 +124,10 @@ public final class PlannerCore implements AppState.Core {
     @Override public DispatchData apply(EventInput input) {
         requireNetwork();
         if (simulator == null) throw new IllegalStateException("Hãy chạy mô phỏng trước.");
+        Event next = scenarioEvents.peek();
+        if (next != null && input.time() >= next.time)
+            throw new IllegalStateException("Hãy áp dụng sự kiện kịch bản lúc "
+                    + Time.fmt(next.time) + " trước.");
         Event event;
         switch (input.type()) {
             case "DELAY_TRIP":
@@ -113,10 +138,27 @@ public final class PlannerCore implements AppState.Core {
                 event=Event.reopenStop(input.time(),input.stopId()); break;
             case "NEW_REQUEST":
                 int id=requests.stream().mapToInt(r->r.id).max().orElse(-1)+1;
+                // Scenario files reserve request IDs >= 1000 for NEW_REQUEST events.
+                if (!scenarioEvents.isEmpty() && id >= 1000)
+                    throw new IllegalStateException("Hãy xử lý hết sự kiện kịch bản trước khi thêm khách.");
                 Request r=new Request(id,"R"+id,input.origin(),input.destination(),input.ready());
                 event=Event.newRequest(input.time(),r); break;
             default: throw new IllegalArgumentException("Loại sự kiện không hợp lệ");
         }
+        return executeEvent(event);
+    }
+
+    @Override public DispatchData applyNextScenarioEvent() {
+        requireNetwork();
+        if (simulator == null) throw new IllegalStateException("Hãy chạy mô phỏng trước.");
+        Event event = scenarioEvents.peek();
+        if (event == null) throw new IllegalStateException("Không còn sự kiện trong file kịch bản.");
+        DispatchData result = executeEvent(event);
+        scenarioEvents.poll();
+        return result;
+    }
+
+    private DispatchData executeEvent(Event event) {
         simulator.schedule(event);
         Simulator.Result result=simulator.processNext();
         if (event.type==Event.Type.NEW_REQUEST) {
@@ -124,7 +166,12 @@ public final class PlannerCore implements AppState.Core {
             updated.add(event.request);
             requests=List.copyOf(updated);
         }
-        String message=event.describe(network)+"\nĐổi hành trình: "+result.changed.size()
+        String description = event.describe(network);
+        if (event.type == Event.Type.DELAY_TRIP && network.map == null) {
+            Trip delayed = network.trips.get(event.tripId);
+            description += " (" + delayed.name + ", " + network.stop(delayed.stops[event.stopIndex]).name + ")";
+        }
+        String message=description+"\nĐổi hành trình: "+result.changed.size()
             +" · Không tìm được hành trình: "+result.failed.size()
             +"\nID đổi tuyến: "+new java.util.TreeSet<>(result.changed)
             +"\nID không phục vụ: "+new java.util.TreeSet<>(result.failed)

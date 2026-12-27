@@ -99,7 +99,7 @@ public class TimelinePanel extends JPanel implements Scrollable {
             }
             g.setColor(Palette.TEXT);
             g.setFont(Palette.BOLD);
-            g.drawString("R" + j.id(), 10, y + 23);
+            g.drawString(j.name(), 10, y + 23);
             int cur = j.ready();
             int start = x(cur, min, px);
             g.fillOval(start - 3, y + 17, 6, 6);

@@ -30,7 +30,7 @@ public class AllTests {
         IoTests.register();          // Role 1: đọc file kịch bản
         RoutingTests.register();
         SeatTests.register();       // Role 3: ghế và điều phối
-        // SimTests.register();      // Role 4: bật khi có sim/Simulator
+        SimTests.register();      // Role 4: bật khi có sim/Simulator
 
         long ms = (System.nanoTime() - t0) / 1_000_000;
         System.out.println();

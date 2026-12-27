@@ -77,6 +77,9 @@ public class AppState implements MainWindow.Controller {
         PlanData run(String planner);
         List<Comparison> compare();
         DispatchData apply(EventInput input);
+        default DispatchData applyNextScenarioEvent() {
+            throw new IllegalStateException("Core chưa hỗ trợ sự kiện từ file.");
+        }
     }
 
     private final MainWindow window;
@@ -123,7 +126,7 @@ public class AppState implements MainWindow.Controller {
 
     @Override public void generate(Options options) {
         Core c = requireCore();
-        submit("Đang sinh thành phố...", () -> c.generate(options), result -> {
+        submit(Options.SPEC_SCENARIO.equals(options.scenario()) ? "Đang đọc demo_spec.txt..." : "Đang sinh thành phố...", () -> c.generate(options), result -> {
             List<Request> requests = List.copyOf(result.requests());
             List<JourneyView> pending = GuiAdapter.toViews(
                     result.map().network(), requests, List.of(), Set.of());
@@ -166,7 +169,18 @@ public class AppState implements MainWindow.Controller {
         requireScenario();
         if (!hasPlan) throw new IllegalStateException(
                 "Hãy chạy mô phỏng trước khi áp dụng sự kiện.");
-        submit("Đang xử lý sự kiện...", () -> c.apply(input), result -> {
+        dispatch(() -> c.apply(input));
+    }
+
+    @Override public void nextScenarioEvent() {
+        Core c = requireCore();
+        requireScenario();
+        if (!hasPlan) throw new IllegalStateException("Hãy chạy mô phỏng trước khi áp dụng sự kiện.");
+        dispatch(c::applyNextScenarioEvent);
+    }
+
+    private void dispatch(Callable<DispatchData> action) {
+        submit("Đang xử lý sự kiện...", action, result -> {
             List<Request> requests = List.copyOf(result.requests());
             List<JourneyView> views = GuiAdapter.toViews(result.map().network(), requests,
                     result.plan().bookings(), result.rebookedIds(), result.plan().walkStarts());

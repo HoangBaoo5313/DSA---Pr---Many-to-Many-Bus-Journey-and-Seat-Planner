@@ -83,6 +83,7 @@ public class Simulator {
             if (ids != null) { ids.remove(id); if (ids.isEmpty()) index.remove(key); }
         }
     }
+
     public Set<Integer> affectedRequests(Event event) {
         switch (event.type) {
             case DELAY_TRIP: return new HashSet<>(byTrip.getOrDefault(event.tripId, Set.of()));
@@ -91,24 +92,34 @@ public class Simulator {
             default: return new HashSet<>();
         }
     }
+
     public Booking booking(int requestId) { return bookings.get(requestId); }
+
     public Collection<Booking> bookings() { return new ArrayList<>(bookings.values()); }
+
     public int time() { return now; }
+
     public SeatLedger ledger() { requireEngine(); return reservations.ledger(); }
+
     public Set<Integer> rebookedIds() { return Set.copyOf(rebooked); }
+
     public Set<Integer> closedStops() {
         requireEngine();
         Set<Integer> ids = new TreeSet<>();
         for (Stop s : net.stops) if (s.closedAt(now)) ids.add(s.id);
         return ids;
     }
+
     public void schedule(Event event) {
         Objects.requireNonNull(event);
         if (event.time < now) throw new IllegalArgumentException("Sự kiện không thể quay ngược thời gian");
         eventQueue.schedule(event);
     }
+
     public Event nextEvent() { return eventQueue.poll(); }
+    
     public boolean hasPendingEvents() { return !eventQueue.isEmpty(); }
+
     public int pendingEvents() { return eventQueue.size(); }
 
     public static final class Result {

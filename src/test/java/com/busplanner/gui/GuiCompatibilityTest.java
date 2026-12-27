@@ -26,6 +26,7 @@ public final class GuiCompatibilityTest {
         check(true, "Vẽ panel");
     }
     public static void main(String[] args) throws Exception {
+        checks = 0;
         SwingUtilities.invokeAndWait(GuiCompatibilityTest::run);
         System.out.println("PASS: " + checks + " checks (Model/Adapter/Simulator/panel rendering)");
     }
@@ -70,13 +71,19 @@ public final class GuiCompatibilityTest {
         var unserved = GuiAdapter.toViews(net,List.of(r),List.of(Booking.unserved(r,Reason.NO_SEAT)),Set.of()).get(0);
         check(unserved.status()==Status.UNSERVED && unserved.reason().equals("NO_SEAT"),"Lý do enum");
         var walk = Booking.served(r,new Itinerary(List.of(Leg.walk(0,4,300))));
-        check(GuiAdapter.toViews(net,List.of(r),List.of(walk),Set.of()).get(0).arrival()==t0+300,"Chỉ đi bộ");
-        check(walk.travelSeconds()==300 && walk.waitSeconds()==0, "Thống kê walking-only");
+        JourneyView walking = GuiAdapter.toViews(net,List.of(r),List.of(walk),Set.of()).get(0);
+        // Model waitSeconds()/arrivalTime() assume a ride or absolute timestamp.
+        // GUI statistics for walking-only must use the adapter's ready-based times.
+        check(walking.served() && walking.legs().size()==1 && !walking.legs().get(0).ride(),
+                "Walking-only không có chặng xe giả");
+        check(walking.legs().get(0).start()==t0 && walking.legs().get(0).end()==t0+300
+                && walking.arrival()-walking.ready()==300, "Thống kê walking-only");
+        check(walking.legs().get(0).start()-walking.ready()==0,"Walking-only không chờ xe");
         check(ride.travelSeconds()==810, "Thống kê cả đi bộ cuối");
-        // check(new Itinerary(List.of()).arrivalTime(t0)==t0, "Itinerary rỗng");
-        rejects(() -> Leg.ride(trip, -1, 2));
-        rejects(() -> Leg.ride(trip, 0, 3));
-        rejects(() -> Leg.walk(0, 1, -1));
+        check(GuiAdapter.toViews(net,List.of(r),List.of(Booking.served(r,new Itinerary(List.of()))),Set.of()).get(0).arrival()==t0, "Adapter itinerary rỗng");
+        rejects(() -> GuiAdapter.toViews(net,List.of(r),List.of(Booking.served(r,new Itinerary(List.of(Leg.ride(trip,-1,2))))),Set.of()));
+        rejects(() -> GuiAdapter.toViews(net,List.of(r),List.of(Booking.served(r,new Itinerary(List.of(Leg.ride(trip,0,3))))),Set.of()));
+        rejects(() -> GuiAdapter.toViews(net,List.of(r),List.of(Booking.served(r,new Itinerary(List.of(Leg.walk(0,1,-1))))),Set.of()));
 
         rejects(() -> GuiAdapter.toViews(net,List.of(r),List.of(ride,ride),Set.of()));
         rejects(() -> GuiAdapter.toViews(net,List.of(),List.of(ride),Set.of()));

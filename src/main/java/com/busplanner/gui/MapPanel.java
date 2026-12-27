@@ -213,9 +213,10 @@ public class MapPanel extends JPanel {
             if(closed.contains(s.id)){g.drawLine(x-5,y-5,x+5,y+5);g.drawLine(x-5,y+5,x+5,y-5);}
             if(stops.size()<=40){
                 g.setFont(Palette.SMALL.deriveFont(Font.BOLD));
-                int tw=g.getFontMetrics().stringWidth("S"+s.id);
+                String label=data.network().map == null ? s.name : "S"+s.id;
+                int tw=g.getFontMetrics().stringWidth(label);
                 g.setColor(Palette.MAP_BG);g.fillRoundRect(x+5,y-18,tw+6,14,5,5);
-                g.setColor(Palette.TEXT);g.drawString("S"+s.id,x+8,y-7);
+                g.setColor(Palette.TEXT);g.drawString(label,x+8,y-7);
             }
         }
         if(selected!=null&&(mode==Mode.JOURNEYS||mode==Mode.TIMELINE)){

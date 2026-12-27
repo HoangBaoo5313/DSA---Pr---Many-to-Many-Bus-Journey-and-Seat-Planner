@@ -12,7 +12,8 @@ import java.util.function.IntConsumer;
 
 public class SeatPanel extends JPanel implements Scrollable {
     private static final int TOP=50, ROW=65, LEFT=114, CELL=76;
-    private List<SeatRow> rows=List.of(); 
+    private List<SeatRow> rows=List.of();
+    private Map<Integer,String> stopNames=Map.of(); 
     private JourneyView selected; 
     private int selectedTrip=-1;
     private IntConsumer onSelect=id->{};
@@ -40,6 +41,15 @@ public class SeatPanel extends JPanel implements Scrollable {
         List<SeatRow> ordered=new ArrayList<>();
         for(SeatRow r:input)
             if(uses(r.tripId())||r.occupied().stream().anyMatch(n->n>0))ordered.add(r);ordered.sort(Comparator.comparing((SeatRow r)->!uses(r.tripId())));rows=List.copyOf(ordered);revalidate();repaint();
+    }
+
+    public void setStopNames(Map<Integer,String> names) {
+        stopNames=Map.copyOf(names);
+        repaint();
+    }
+
+    private String stopLabel(int id) {
+        return stopNames.getOrDefault(id,"S"+id);
     }
 
     private boolean uses(int id){
@@ -80,7 +90,7 @@ public class SeatPanel extends JPanel implements Scrollable {
             g.fillRoundRect(8,y+7,5,29,3,3);
             g.setFont(uses(r.tripId())?Palette.BOLD:Palette.NORMAL);
             g.setColor(Palette.TEXT);
-            g.drawString("T"+r.tripId()+" · "+r.name(),18,y+20);
+            g.drawString(stopNames.isEmpty()?"T"+r.tripId()+" · "+r.name():r.name(),18,y+20);
             g.setFont(Palette.SMALL);
             g.setColor(Palette.MUTED);
             g.drawString("Sức chứa "+r.capacity(),18,y+36);
@@ -96,7 +106,7 @@ public class SeatPanel extends JPanel implements Scrollable {
                 g.drawString(text,x+(CELL-5-g.getFontMetrics().stringWidth(text))/2,y+24);
                 g.setFont(Palette.SMALL);
                 g.setColor(Palette.MUTED);
-                g.drawString("S"+r.stops().get(s)+" → S"+r.stops().get(s+1),x,y+48);
+                g.drawString(stopLabel(r.stops().get(s))+" → "+stopLabel(r.stops().get(s+1)),x,y+48);
             }
         }g.dispose();
     }

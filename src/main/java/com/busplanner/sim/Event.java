@@ -4,7 +4,9 @@ import com.busplanner.model.Request;
 import com.busplanner.model.Network;
 import com.busplanner.model.Time;
 
-import java.util.PriorityQueue;
+import com.busplanner.ds.MinHeap;
+
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class Event implements Comparable<Event> {
@@ -143,22 +145,22 @@ public class Event implements Comparable<Event> {
    
     public static class EventQueue {
 
-        private final PriorityQueue<Event> queue;
+        private MinHeap<Event> queue;
 
         public EventQueue() {
-            queue = new PriorityQueue<>();
+            queue = new MinHeap<>(Event::compareTo);
         }
 
         public void schedule(Event event) {
-            queue.offer(event);
+            queue.add(Objects.requireNonNull(event));
         }
 
         public Event poll() {
-            return queue.poll();
+            return queue.isEmpty() ? null : queue.poll();
         }
 
         public Event peek() {
-            return queue.peek();
+            return queue.isEmpty() ? null : queue.peek();
         }
 
         public boolean isEmpty() {
@@ -170,7 +172,8 @@ public class Event implements Comparable<Event> {
         }
 
         public void clear() {
-            queue.clear();
+            // MinHeap has no clear(); replace it with an empty heap.
+            queue = new MinHeap<>(Event::compareTo);
         }
     }
 }

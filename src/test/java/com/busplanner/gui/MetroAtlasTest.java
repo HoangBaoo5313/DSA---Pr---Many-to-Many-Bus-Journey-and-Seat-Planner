@@ -1,6 +1,8 @@
 package com.busplanner.gui;
 
 import javax.swing.*;
+import com.busplanner.gui.GuiData.*;
+import java.util.Set;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -50,6 +52,54 @@ public final class MetroAtlasTest {
             check(Palette.route("L1").equals(Palette.route(0)),"Màu nhất quán");
         });
         System.out.println("PASS: "+checks+" Metro Atlas layout/interaction checks");
+    }
+
+    /** Drive the actual Swing controls using the real core, synchronously on the EDT. */
+    public static void demoSpecControls() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            App.configureTheme();
+            MainWindow.Dashboard d = new MainWindow.Dashboard();
+            PlannerCore core = new PlannerCore();
+            d.setController(new MainWindow.Controller() {
+                private AppState.ScenarioData loaded;
+                public void generate(Options options) {
+                    loaded = core.generate(options);
+                    d.showScenario(loaded.map(), GuiAdapter.toViews(loaded.map().network(),
+                            loaded.requests(),List.of(),Set.of()));
+                }
+                public void run(Options options) {
+                    var plan = core.run(options.planner());
+                    d.showResults(GuiAdapter.toViews(loaded.map().network(),loaded.requests(),
+                            plan.bookings(),Set.of(),plan.walkStarts()),plan.seats());
+                }
+                public void reload(Options options) { generate(options); }
+                public void compare(Options options) { d.showComparison(core.compare()); }
+                public void event(EventInput input) { throw new AssertionError("Expected file event"); }
+                public void nextScenarioEvent() {
+                    var result = core.applyNextScenarioEvent();
+                    d.updateMapData(result.map());
+                    d.showResults(GuiAdapter.toViews(result.map().network(),result.requests(),
+                            result.plan().bookings(),result.rebookedIds(),result.plan().walkStarts()),result.plan().seats());
+                    d.showEventResult(result.event());
+                }
+            });
+            JComboBox<?> selector = walk(d,JComboBox.class).stream()
+                    .filter(c -> c.getItemCount()==3 && Options.SPEC_SCENARIO.equals(c.getItemAt(2)))
+                    .findFirst().orElseThrow();
+            selector.setSelectedItem(Options.SPEC_SCENARIO);
+            button(d,b->"Mở demo_spec.txt".equals(b.getText())).doClick(0);
+            check(label(d,"2 yêu cầu · 0 đã bố trí"),"File scenario loaded as pending");
+            button(d,b->"Chạy mô phỏng".equals(b.getText())).doClick(0);
+            check(label(d,"2 yêu cầu · 2 đã bố trí"),"Real planning in file scenario");
+            check(label(d,"R1   A → D") && label(d,"R2   B → E"),"Original request/stop names");
+            button(d,b->"Sự kiện & điều độ".equals(b.getText())).doClick(0);
+            button(d,b->"Áp dụng sự kiện từ demo_spec.txt".equals(b.getText())).doClick(0);
+            check(walk(d,JTextArea.class).stream().anyMatch(t->t.getText().contains("T2, B")), "File event applied to T2");
+            paint(d,1440,900);
+            button(d,b->"Tải lại kịch bản".equals(b.getText())).doClick(0);
+            button(d,b->"Hành trình".equals(b.getText())).doClick(0);
+            check(label(d,"2 yêu cầu · 0 đã bố trí"),"Reload file resets plan");
+        });
     }
 
     private static boolean label(Component root,String text) {

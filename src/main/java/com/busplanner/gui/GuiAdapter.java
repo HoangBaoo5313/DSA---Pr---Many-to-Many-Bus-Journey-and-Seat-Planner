@@ -76,7 +76,7 @@ public final class GuiAdapter {
                     arrival = cursor;
                 }
             }
-            result.add(new JourneyView(r.id, r.origin, r.dest, r.earliestDep,
+            result.add(new JourneyView(r.id, network.map == null ? r.name : "R" + r.id, r.origin, r.dest, r.earliestDep,
                     status, reason, legs, arrival));
         }
         if (!byRequest.isEmpty())

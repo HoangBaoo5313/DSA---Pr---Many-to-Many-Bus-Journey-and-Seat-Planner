@@ -19,6 +19,9 @@ public class MainWindow extends JFrame {
         void reload(Options options);
         void compare(Options options);
         void event(EventInput input);
+        default void nextScenarioEvent() {
+            throw new IllegalStateException("Chưa kết nối sự kiện kịch bản.");
+        }
     }
 
     private final Dashboard dashboard = new Dashboard();
@@ -33,7 +36,7 @@ public class MainWindow extends JFrame {
         setContentPane(dashboard);
     }
 
-    public void setController(Controller controller) { dashboard.controller = controller; }
+    public void setController(Controller controller) { dashboard.setController(controller); }
     public void showScenario(MapData data, List<JourneyView> pending) { dashboard.demo = false; dashboard.showScenario(data, pending); }
     public void updateMapData(MapData data) { dashboard.updateMapData(data); }
     public void showResults(List<JourneyView> result, List<SeatRow> seats) { dashboard.showResults(result, seats); }
@@ -45,7 +48,7 @@ public class MainWindow extends JFrame {
         dashboard.scenario.setEnabled(!busy);
         dashboard.planner.setEnabled(!busy);
         for (JComponent c : new JComponent[]{dashboard.seed,dashboard.stops,dashboard.capacity,dashboard.requests,dashboard.window})
-            c.setEnabled(!busy && !dashboard.demoChosen());
+            c.setEnabled(!busy && dashboard.generatedChosen());
         dashboard.setCursor(Cursor.getPredefinedCursor(busy ? Cursor.WAIT_CURSOR : Cursor.DEFAULT_CURSOR));
         if (message != null) dashboard.status.setText(message);
     }
@@ -105,7 +108,7 @@ public class MainWindow extends JFrame {
         private final JLabel eventInfo = Palette.label("Chưa có kết quả điều độ.", Palette.NORMAL, Palette.TEXT);
         private final PlaceholderField search = new PlaceholderField("Tìm theo ID hành khách...");
         private final JComboBox<String> scenario = new JComboBox<>(new String[]{
-                "Sinh thành phố (lưới)", "Demo thủ công (5 khách)"});
+                "Sinh thành phố (lưới)", "Demo thủ công (5 khách)", Options.SPEC_SCENARIO});
         private final JComboBox<String> planner = new JComboBox<>(new String[]{
                 "FIFO", "Hardest-first", "Branch & Bound"});
         private final JComboBox<String> window = new JComboBox<>(new String[]{
@@ -135,7 +138,12 @@ public class MainWindow extends JFrame {
         private Mode mode = Mode.MAP;
         private int selected = -1, selectedTrip = -1, simTime = -1;
         private boolean demo;
+        private String loadedScenario;
+        private JButton generateButton;
+        private JButton fileEventButton;
         private boolean busy;
+
+        void setController(Controller controller) { this.controller = controller; }
 
         Dashboard() {
             super(new BorderLayout());
@@ -289,7 +297,8 @@ public class MainWindow extends JFrame {
             }
             p.add(opts,BorderLayout.NORTH);
             JPanel actions=transparent(new FlowLayout(FlowLayout.RIGHT,7,0));
-            actions.add(btn("Sinh thành phố & tuyến",false,this::generate));
+            generateButton=btn("Sinh thành phố & tuyến",false,this::generate);
+            actions.add(generateButton);
             actions.add(btn("Chạy mô phỏng",true,this::run));
             actions.add(btn("Tải lại kịch bản",false,this::reload));
             actions.add(btn("So sánh 3 planner",false,this::compare));
@@ -321,6 +330,7 @@ public class MainWindow extends JFrame {
             }
             return p;
         }
+
         private JPanel content() {
             JPanel left=transparent(new BorderLayout(0,6));
             JPanel mapCard=Palette.card(new BorderLayout(0,4),6);
@@ -389,6 +399,7 @@ public class MainWindow extends JFrame {
             p.add(split);
             return p;
         }
+
         private String title(Mode m) {
             switch(m) {
                 case MAP:return "Bản đồ & mạng lưới";
@@ -402,7 +413,9 @@ public class MainWindow extends JFrame {
         }
 
         private void updateOptions() {
-            boolean wfc=scenario.getSelectedIndex()==0;
+            boolean wfc=generatedChosen();
+            if (generateButton != null) generateButton.setText(specChosen() ? "Mở demo_spec.txt" : "Sinh thành phố & tuyến");
+            if (fileEventButton != null) fileEventButton.setVisible(specChosen());
             for(JComponent c:new JComponent[]{seed,stops,capacity,requests,window}) {
                 c.setEnabled(wfc);
                 JPanel switcher=optionSwitcher.get(c);
@@ -411,26 +424,32 @@ public class MainWindow extends JFrame {
             updateDemoOptions();
             updateContext();
         }
+
         private void updateDemoOptions() {
             if (demoOptionLabels.isEmpty()) return;
-            boolean loaded = demo && data != null;
+            boolean loaded = data != null && Objects.equals(loadedScenario, scenario.getSelectedItem());
             demoOptionLabels.get(seed).setText("—");
             demoOptionLabels.get(stops).setText(loaded?""+data.network().stops.size():"—");
             demoOptionLabels.get(capacity).setText(loaded&&!data.network().trips.isEmpty()?
                     ""+data.network().trips.get(0).capacity:"—");
             demoOptionLabels.get(requests).setText(loaded?""+journeys.size():"—");
-            demoOptionLabels.get(window).setText("Cố định (demo)");
+            demoOptionLabels.get(window).setText(specChosen() ? "Theo file" : "Cố định (demo)");
         }
         private void updateContext() {
             if(data==null) { context.setText("Chọn kịch bản và sinh thành phố để bắt đầu."); return; }
             // Không nhận các option mới là dữ liệu đã thực sự chạy.
-            context.setText(demo?"Demo thủ công · dữ liệu mẫu cố định":"Mạng lưới đã nạp · chọn chức năng để xem kết quả");
+            context.setText(demo?"Demo thủ công · dữ liệu mẫu cố định":specLoaded()?"Demo đề · scenarios/demo_spec.txt":"Mạng lưới đã nạp · chọn chức năng để xem kết quả");
         }
         private Options options() {
             return new Options((String)scenario.getSelectedItem(),(String)planner.getSelectedItem(),
                     val(seed),val(stops),val(capacity),val(requests),(String)window.getSelectedItem());
         }
         private boolean demoChosen(){return scenario.getSelectedIndex()==1;}
+        private boolean generatedChosen(){return scenario.getSelectedIndex()==0;}
+        private boolean specChosen(){return Options.SPEC_SCENARIO.equals(scenario.getSelectedItem());}
+        private boolean specLoaded(){return Options.SPEC_SCENARIO.equals(loadedScenario);}
+        private String stopLabel(int id){return specLoaded() ? data.network().stop(id).name : "S"+id;}
+        private String tripLabel(int id){return specLoaded() ? data.network().trips.get(id).name : "T"+id;}
         private void unavailable(String name) {
             status.setText(name+" — chưa kết nối core. Hãy chọn Demo thủ công để xem GUI.");
         }
@@ -438,14 +457,14 @@ public class MainWindow extends JFrame {
             if(demoChosen()) {
                 demo=true;
                 showScenario(DemoData.map(),DemoData.pending());
-                status.setText("DEMO THỦ CÔNG · 20 trạm · 5 tuyến · 5 yêu cầu · không phải WFC");
+                status.setText("DEMO THỦ CÔNG · 20 trạm · 5 tuyến · 5 yêu cầu");
             } else if(controller!=null) {
                 controller.generate(options());
 
             } else unavailable("Sinh thành phố");
         }
         private void requireMatchingScenario() {
-            if(data==null||demo!=demoChosen())
+            if(data==null||!Objects.equals(loadedScenario,scenario.getSelectedItem()))
                 throw new IllegalStateException("Hãy sinh thành phố cho kịch bản đang chọn trước.");
         }
         private void run() {
@@ -525,14 +544,15 @@ public class MainWindow extends JFrame {
             String q=search.getText().trim().toLowerCase(Locale.ROOT);
             int count=0;
             for(JourneyView j:journeys) {
-                if(!q.isEmpty()&&!("r"+j.id()).contains(q)) continue;
+                if(!q.isEmpty() && !j.name().toLowerCase(Locale.ROOT).contains(q)
+                        && (specLoaded() || !("r"+j.id()).contains(q))) continue;
                 count++;
                 JButton row=btn("",false,()->{selectJourney(j.id());setMode(Mode.JOURNEYS);});
                 row.setLayout(new BorderLayout(0,2));
                 row.setBackground(j.id()==selected?Palette.SELECT:Palette.WHITE);
                 row.setBorder(new EmptyBorder(4,9,4,9));
                 JPanel head=transparent(new BorderLayout(3,0));
-                head.add(Palette.label("R"+j.id()+"   S"+j.origin()+" → S"+j.destination(),Palette.BOLD,Palette.TEXT));
+                head.add(Palette.label(j.name()+"   "+stopLabel(j.origin())+" → "+stopLabel(j.destination()),Palette.BOLD,Palette.TEXT));
                 JLabel badge=Palette.label(tag(j.status()),Palette.SMALL.deriveFont(Font.BOLD),tagColor(j.status()));
                 badge.setOpaque(true);
                 badge.setBackground(j.status()==Status.UNSERVED?Palette.BAD_BG:
@@ -550,8 +570,8 @@ public class MainWindow extends JFrame {
                 String shortLine=line.length()>22?line.substring(0,19)+"…":line;
                 sub.add(Palette.label(shortLine,Palette.SMALL,tagColor(j.status())),BorderLayout.EAST);
                 row.add(sub,BorderLayout.CENTER);
-                row.setToolTipText("Xem hành trình R"+j.id()+" · "+line);
-                row.getAccessibleContext().setAccessibleName("Xem hành trình R"+j.id());
+                row.setToolTipText("Xem hành trình "+j.name()+" · "+line);
+                row.getAccessibleContext().setAccessibleName("Xem hành trình "+j.name());
                 row.setAlignmentX(Component.LEFT_ALIGNMENT);
                 row.setMaximumSize(new Dimension(Integer.MAX_VALUE,48));
                 row.setPreferredSize(new Dimension(300,48));
@@ -574,7 +594,7 @@ public class MainWindow extends JFrame {
         }
         private void refreshDetails(JourneyView j) {
             detailRows.removeAll();
-            detailTitle.setText(j==null?"Chi tiết hành trình":"R"+j.id()+" · Chi tiết hành trình");
+            detailTitle.setText(j==null?"Chi tiết hành trình":j.name()+" · Chi tiết hành trình");
             detailDuration.setText(duration(j));
             if(j==null||!j.served()) {
                 JLabel l=Palette.label(j==null?"Chọn một yêu cầu để xem chi tiết.":
@@ -596,8 +616,8 @@ public class MainWindow extends JFrame {
                     JLabel line=Palette.label(leg.ride()?leg.line():"Đi bộ",Palette.SMALL.deriveFont(Font.BOLD),
                             leg.ride()?Palette.route(leg.line()).darker():Palette.MUTED);
                     r.add(line,BorderLayout.WEST);
-                    r.add(Palette.label("S"+leg.fromStop()+" → S"+leg.toStop()+
-                            (leg.ride()?" · T"+leg.tripId():""),Palette.SMALL,Palette.TEXT));
+                    r.add(Palette.label(stopLabel(leg.fromStop())+" → "+stopLabel(leg.toStop())+
+                            (leg.ride()?" · "+tripLabel(leg.tripId()):""),Palette.SMALL,Palette.TEXT));
                     r.add(Palette.label(Palette.time(leg.start())+"–"+Palette.time(leg.end()),Palette.SMALL,Palette.MUTED),BorderLayout.EAST);
                     r.setAlignmentX(Component.LEFT_ALIGNMENT);
                     r.setMaximumSize(new Dimension(Integer.MAX_VALUE,21));
@@ -643,7 +663,15 @@ public class MainWindow extends JFrame {
                 ((CardLayout)dynamic.getLayout()).show(dynamic,t.equals("REOPEN_STOP")?"CLOSE_STOP":t);
             });
             eventBox.add(dynamic);
-            eventBox.add(btn("Áp dụng sự kiện",true,this::applyEvent),BorderLayout.SOUTH);
+            JPanel eventActions=vertical();
+            fileEventButton=btn("Áp dụng sự kiện từ demo_spec.txt",true,()->{
+                requireMatchingScenario();
+                if(controller==null) throw new IllegalStateException("Chưa kết nối core.");
+                controller.nextScenarioEvent();
+            });
+            eventActions.add(fileEventButton);
+            eventActions.add(btn("Áp dụng sự kiện",true,this::applyEvent));
+            eventBox.add(eventActions,BorderLayout.SOUTH);
             JLabel eventHeading=Palette.label("Mô phỏng sự kiện",Palette.BOLD,Palette.TEXT);
             eventHeading.setAlignmentX(Component.LEFT_ALIGNMENT);eventBox.setAlignmentX(Component.LEFT_ALIGNMENT);
             p.add(eventHeading);
@@ -688,11 +716,15 @@ public class MainWindow extends JFrame {
 
         void showScenario(MapData data,List<JourneyView> pending) {
             this.data=Objects.requireNonNull(data);
+            loadedScenario=(String)scenario.getSelectedItem();
             journeys=List.copyOf(pending);
             seats=List.of();affected=Set.of();closed=Set.of();
             selected=-1;selectedTrip=-1;simTime=-1;
-            comparison.setRowCount(0);eventInfo.setText("Chưa có kết quả điều độ.");eventResult.setText("");
+            comparison.setRowCount(0);eventInfo.setText("Chưa có kết quả điều độ.");eventResult.setText(specLoaded()?"Sau khi chạy mô phỏng, bấm Áp dụng sự kiện từ demo_spec.txt.":"");
             map.setMapData(data);updateLegend();
+            Map<Integer,String> stopNames = new HashMap<>();
+            if (specLoaded()) for (var s : data.network().stops) stopNames.put(s.id,s.name);
+            seat.setStopNames(stopNames);
             status.setText("Đã nạp kịch bản · "+pending.size()+" yêu cầu");
             refreshList();refreshView();
         }
@@ -764,9 +796,9 @@ public class MainWindow extends JFrame {
             timeline.setData(journeys,selected,simTime);
             compactTimeline.setData(journeys,selected,simTime);
             seat.setData(seats,j,selectedTrip);
-            selectedLabel.setText(mode==Mode.SEATS&&selectedTrip>=0?"T"+selectedTrip:
-                    (mode==Mode.JOURNEYS||mode==Mode.TIMELINE)&&j!=null?"R"+j.id()+" đang chọn":"");
-            timelineTitle.setText(j==null?"Dòng thời gian":"Dòng thời gian · R"+j.id());
+            selectedLabel.setText(mode==Mode.SEATS&&selectedTrip>=0?tripLabel(selectedTrip):
+                    (mode==Mode.JOURNEYS||mode==Mode.TIMELINE)&&j!=null?j.name()+" đang chọn":"");
+            timelineTitle.setText(j==null?"Dòng thời gian":"Dòng thời gian · "+j.name());
             timelineDuration.setText(duration(j));
             refreshDetails(j);refreshMetrics();updateDemoOptions();updateContext();
         }
